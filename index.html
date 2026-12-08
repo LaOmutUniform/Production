@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4EEE6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="LA OMUT">
+<title>LA OMUT · Цех</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4EEE6; --card:#FFFDF9; --ink:#211C17; --muted:#857A6E; --line:#E6DDD1; --soft:#EDE5DA;
+  --accent:#A8482A; --accent-2:#C9673F; --accent-soft:#F3DED3; --ok:#2E7A57; --warn:#B7791F; --danger:#B3261E;
+  --radius:18px; --shadow:0 1px 2px rgba(33,28,23,.04),0 6px 20px rgba(33,28,23,.06);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  --font:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --display:'Unbounded','Manrope',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171411;--card:#211D19;--ink:#F3ECE4;--muted:#A3978A;--line:#352F29;--soft:#2A251F;
+    --accent:#E07A4F;--accent-2:#E8906A;--accent-soft:#3A2A22;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.4}
+body{min-height:100dvh;overscroll-behavior-y:contain}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+input,select{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;outline:none;transition:border-color .15s}
+input:focus,select:focus{border-color:var(--accent)}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.num{font-family:var(--display);font-feature-settings:"tnum";letter-spacing:-.01em}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+
+/* ---------- Login ---------- */
+.login{flex:1;display:flex;flex-direction:column;padding:calc(28px + var(--safe-t)) 22px calc(22px + var(--safe-b))}
+.brand{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:.02em;line-height:1}
+.brand small{display:block;font-family:var(--font);font-weight:500;font-size:14px;color:var(--muted);letter-spacing:0;margin-top:8px}
+.stitch{height:2px;margin:22px 0 24px;background:repeating-linear-gradient(90deg,var(--accent) 0 10px,transparent 10px 18px);opacity:.55;border-radius:2px}
+.label{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:11px 16px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-weight:600;transition:all .15s}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.sm{padding:8px 13px;font-size:14px}
+.pin-wrap{margin-top:auto;padding-top:26px}
+.dots{display:flex;gap:14px;justify-content:center;margin:6px 0 20px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);transition:all .15s}
+.dot.on{background:var(--accent);border-color:var(--accent);transform:scale(1.1)}
+.dots.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.key{height:64px;border-radius:18px;background:var(--card);font-size:24px;font-weight:600;box-shadow:var(--shadow);transition:transform .08s}
+.key:active{transform:scale(.95);background:var(--soft)}
+.key.ghost{background:transparent;box-shadow:none;font-size:15px;color:var(--muted)}
+.demo-note{margin-top:16px;font-size:13px;text-align:center;color:var(--muted)}
+
+/* ---------- Shell ---------- */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:calc(14px + var(--safe-t)) 18px 10px;display:flex;align-items:center;gap:10px}
+.top .hello{flex:1;min-width:0}
+.top .hello b{display:block;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .hello span{font-size:13px;color:var(--muted)}
+.icon-btn{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--card);box-shadow:var(--shadow)}
+.icon-btn svg{width:20px;height:20px}
+.sync{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.main{flex:1;padding:4px 16px calc(96px + var(--safe-b))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b));display:flex;justify-content:center}
+.tabs-in{display:flex;width:100%;max-width:560px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;font-size:11.5px;font-weight:700;color:var(--muted);border-radius:12px}
+.tab svg{width:23px;height:23px}
+.tab.on{color:var(--accent)}
+.tab.on svg{transform:translateY(-1px)}
+
+/* ---------- Cards ---------- */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.hero{background:var(--ink);color:var(--bg);border-radius:22px;padding:18px 18px 16px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--bg) 25%,transparent)}
+.hero .k{font-size:12.5px;opacity:.7;font-weight:600;text-transform:uppercase;letter-spacing:.07em}
+.hero .v{font-size:32px;font-weight:600;margin-top:6px}
+.hero .s{font-size:13.5px;opacity:.75;margin-top:4px}
+.section{margin-top:20px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.gap8{gap:8px}
+.period{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:16px;padding:6px;box-shadow:var(--shadow)}
+.period b{font-weight:700}
+.period button{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.period button:active{background:var(--soft)}
+.search{position:relative}
+.search input{padding-left:42px}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.item{background:var(--card);border-radius:16px;padding:14px;text-align:left;box-shadow:var(--shadow);min-height:88px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid transparent;transition:transform .08s,border-color .15s;position:relative}
+.item:active{transform:scale(.97)}
+.item .n{font-weight:700;font-size:15px;line-height:1.25}
+.item .p{font-size:13.5px;color:var(--muted);margin-top:6px;font-weight:600}
+.item.in{border-color:var(--accent)}
+.item .badge{position:absolute;top:8px;right:8px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;padding:0 7px}
+.list{display:flex;flex-direction:column}
+.day{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:18px 4px 8px;display:flex;justify-content:space-between}
+.entry{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.entry:first-child{border-radius:16px 16px 0 0}.entry:last-child{border-radius:0 0 16px 16px;border-bottom:0}.entry:only-child{border-radius:16px}
+.entry .q{width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800;flex:none;font-size:15px}
+.entry .t{flex:1;min-width:0}
+.entry .t b{display:block;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry .t span{font-size:13px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry .sum{font-weight:700;white-space:nowrap}
+.entry.pending{opacity:.65}
+.del{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted);flex:none}
+.del:active{background:var(--soft);color:var(--danger)}
+.del svg{width:18px;height:18px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .e{font-size:38px;margin-bottom:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:16px;background:var(--accent);color:#fff;font-weight:800;font-size:16px;width:100%;transition:transform .08s,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.5}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.sm{height:42px;font-size:14px;border-radius:12px;width:auto;padding:0 16px}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;padding:10px 6px;border-radius:11px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.datepick{flex:1.15;position:relative;display:grid;place-items:center;padding:10px 6px;border-radius:11px;font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap}
+.datepick.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.datepick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0;cursor:pointer}
+
+/* cart bar */
+.cartbar{position:fixed;left:0;right:0;bottom:calc(70px + var(--safe-b));z-index:9;padding:0 14px;display:flex;justify-content:center;pointer-events:none}
+.cartbar .in{pointer-events:auto;width:100%;max-width:532px;background:var(--ink);color:var(--bg);border-radius:18px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:up .2s ease-out}
+.cartbar .in .t{flex:1;font-size:14px}
+.cartbar .in .t b{display:block;font-size:17px;font-weight:600}
+.cartbar .btn{width:auto;padding:0 18px;height:46px}
+@keyframes up{from{transform:translateY(20px);opacity:0}}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(20,16,12,.45);z-index:20;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;display:flex;justify-content:center;animation:slide .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes slide{from{transform:translateY(100%)}}
+.sheet .in{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:10px 18px calc(18px + var(--safe-b));max-height:88dvh;overflow:auto}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h3{margin:0;font-size:20px;font-weight:800}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin:22px 0 14px}
+.stepper button{width:62px;height:62px;border-radius:20px;background:var(--card);box-shadow:var(--shadow);font-size:30px;font-weight:600}
+.stepper button:active{transform:scale(.94)}
+.stepper input{width:120px;text-align:center;font-family:var(--display);font-size:44px;font-weight:600;border:0;background:transparent;padding:0}
+.quick{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
+.toast{position:fixed;left:50%;top:calc(14px + var(--safe-t));transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:drop .25s;max-width:92vw;text-align:center}
+.toast.err{background:var(--danger);color:#fff}
+@keyframes drop{from{transform:translate(-50%,-20px);opacity:0}}
+
+/* admin */
+.who{display:flex;align-items:center;gap:12px;padding:14px;background:var(--card);border-bottom:1px solid var(--line);text-align:left;width:100%}
+.who:first-child{border-radius:16px 16px 0 0}.who:last-child{border-radius:0 0 16px 16px;border-bottom:0}.who:only-child{border-radius:16px}
+.ava{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+.who .t{flex:1;min-width:0}
+.who .t b{font-weight:700}
+.bar{height:6px;border-radius:3px;background:var(--soft);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.edit-row{display:grid;grid-template-columns:1fr 96px 44px;gap:8px;align-items:center;margin-bottom:8px}
+.edit-row.staff{grid-template-columns:1fr 78px 92px 44px}
+.edit-row input,.edit-row select{padding:10px 11px;border-radius:12px;font-size:15px}
+.toggle{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--muted)}
+.toggle.on{background:var(--accent-soft);color:var(--ok)}
+.toggle svg{width:20px;height:20px}
+.off-row{opacity:.5}
+.menu{position:absolute;right:16px;top:calc(62px + var(--safe-t));background:var(--card);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;z-index:30;min-width:200px}
+.menu button{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:10px;font-weight:600}
+.menu button:active{background:var(--soft)}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 16px}
+.tier{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;color:var(--muted);font-weight:600}
+.tier b{display:block;font-size:14px;color:var(--ink);margin-top:2px}
+.tier.on{border-color:var(--accent);background:var(--accent-soft)}
+.tier.on b{color:var(--accent)}
+.cut-row{background:var(--card);border-radius:16px;padding:10px;margin-bottom:8px;box-shadow:var(--shadow)}
+.cut-row .top{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px}
+.cut-row .tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.cut-row .tg label{font-size:11.5px;color:var(--muted);font-weight:700;display:block}
+.cut-row input{padding:9px 10px;border-radius:11px;font-size:15px}
+.cut-row .tg input{margin-top:3px;text-align:center}
+.tagcut{font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.fs{border:0;margin:0;padding:0;min-width:0}
+.fs[disabled]{opacity:.75}
+.st-new{background:#EDE3F7;color:#5B3A86}
+@media (prefers-color-scheme:dark){.st-new{background:#35284A;color:#DCC8F5}}
+.cnt{font-size:12px;font-weight:800;opacity:.6;margin-left:2px}
+.alert{margin-top:12px;padding:12px 14px;border-radius:14px;background:#FBE3DF;color:#8C1D18;font-weight:600;font-size:14px}
+.alert.ok{background:#E3F1E9;color:#1F5C40}
+@media (prefers-color-scheme:dark){.alert{background:#4A2420;color:#FFD9D4}.alert.ok{background:#1D3A2C;color:#CFEBD9}}
+.olist{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.ocard{background:var(--card);border-radius:18px;padding:14px;text-align:left;box-shadow:var(--shadow);width:100%}
+.ocard:active{transform:scale(.99)}
+.oname{font-size:16px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.osub{font-size:13px;color:var(--muted);margin-top:3px}
+.st{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap;flex:none}
+.st-wait_client{background:#FFF1C9;color:#7A5A00}.st-wait_fabric{background:#E5ECFA;color:#2A4A8A}.st-work{background:var(--accent-soft);color:var(--accent)}.st-done{background:#E3F1E9;color:#1F5C40}
+@media (prefers-color-scheme:dark){.st-wait_client{background:#4A3D12;color:#FFE08A}.st-wait_fabric{background:#1F2D4A;color:#BFD2FF}.st-done{background:#1D3A2C;color:#CFEBD9}}
+.stbar{display:flex;gap:4px;flex:1;max-width:60%}
+.stbar span{flex:1;height:22px;border-radius:7px;background:var(--soft);position:relative;overflow:hidden}
+.stbar i{position:absolute;inset:0 auto 0 0;background:var(--accent);opacity:.85}
+.stbar em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;color:var(--ink);mix-blend-mode:normal}
+.oeta{text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.oeta b{font-size:15px;font-weight:800;white-space:nowrap}
+.oeta span{font-size:11.5px;color:var(--muted)}
+.oeta.late b,.oeta.late span{color:var(--danger)}
+.fc{background:var(--ink);color:var(--bg);border-radius:20px;padding:16px 18px}
+.fc .k{font-size:12.5px;opacity:.7;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.fc .v{font-size:24px;font-weight:600;margin-top:4px}
+.fc .s{font-size:13.5px;opacity:.85;margin-top:4px}
+.fc.bad{background:#7A1E17}.fc.ok .s b{color:#9FE0BC}
+.fcls{margin-top:12px;border-top:1px solid color-mix(in srgb,var(--bg) 20%,transparent);padding-top:8px}
+.fcl{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;font-size:13.5px;padding:3px 0}
+.fcl span:nth-child(2){text-align:right}.fcl span:last-child{text-align:right;opacity:.8}
+.fcl em{font-style:normal;opacity:.6;font-size:12px}
+.fcn{margin-top:10px;font-size:12.5px;opacity:.8;line-height:1.5}
+.label.sec{margin:22px 4px 10px;display:flex;align-items:center;gap:6px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.form .wide{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld>span,.mini{font-size:12px;font-weight:700;color:var(--muted)}
+.mini{margin-bottom:6px}
+.fld input,.fld select,.fld textarea{padding:11px 12px;border-radius:12px;font-size:16px;min-width:0;width:100%}
+textarea{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;resize:vertical;outline:none}
+textarea:focus{border-color:var(--accent)}
+.card.pos{margin-bottom:10px}
+.est{font-size:13px;color:var(--accent);font-weight:600;background:var(--accent-soft);border-radius:10px;padding:8px 10px}
+.red{color:var(--danger)}
+.hrow{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.hrow:last-child{border-bottom:0}
+.small{font-size:12.5px}
+.savebar{position:fixed;left:0;right:0;bottom:calc(70px + var(--safe-b));z-index:9;padding:0 14px;display:flex;justify-content:center}
+.savebar .in{width:100%;max-width:532px;display:flex;gap:8px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:8px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.lcard{padding:14px}.lcard .pct{font-size:18px;font-weight:600;color:var(--accent)}
+.heatwrap{overflow-x:auto;padding:12px}
+.heat{border-collapse:separate;border-spacing:3px;font-size:12px}
+.heat th{font-weight:700;color:var(--muted);text-align:center;padding:2px 4px;white-space:nowrap}
+.heat th span{font-weight:500;font-size:10.5px}
+.heat tbody th{text-align:left;color:var(--ink);padding-right:8px}
+.heat td{min-width:30px;height:30px;text-align:center;border-radius:7px;font-weight:700;border:1px solid var(--line)}
+.qn{width:28px;height:28px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.spinner{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:30px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.help{font-size:13px;color:var(--muted);margin:6px 4px 0}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="layer"></div>
+
+<script>
+/* ================== НАСТРОЙКИ ================== */
+const CONFIG = {
+  // Вставьте сюда ссылку веб-приложения Apps Script (заканчивается на /exec).
+  // Пока пусто — приложение работает в демо-режиме на тестовых данных.
+  API_URL: '',
+  CURRENCY: '₸',
+  PERIOD: 'half',        // 'half' — 1–15 и 16–конец месяца; 'month' — целый месяц
+  STAFF_DELETE_DAYS: 2,  // должно совпадать с Code.gs
+};
+
+/* ================== УТИЛИТЫ ================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => new Intl.NumberFormat('ru-RU').format(Math.round(n || 0)) + ' ' + CONFIG.CURRENCY;
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => iso(new Date());
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return iso(d); };
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WD = ['вс','пн','вт','ср','чт','пт','сб'];
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('laomut:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('laomut:' + k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem('laomut:' + k); } catch {} },
+};
+const COLORS = ['#A8482A','#2E7A57','#3D5A98','#8A5A9E','#B7791F','#2B7F8C','#A23B5E','#5E6B2E'];
+const colorFor = name => { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
+
+function periodOf(dateIso) {
+  const d = parse(dateIso), y = d.getFullYear(), m = d.getMonth();
+  const last = new Date(y, m + 1, 0).getDate();
+  if (CONFIG.PERIOD === 'month') return { from: iso(new Date(y, m, 1)), to: iso(new Date(y, m, last)) };
+  return d.getDate() <= 15
+    ? { from: iso(new Date(y, m, 1)), to: iso(new Date(y, m, 15)) }
+    : { from: iso(new Date(y, m, 16)), to: iso(new Date(y, m, last)) };
+}
+function shiftPeriod(p, dir) {
+  const d = parse(dir < 0 ? p.from : p.to); d.setDate(d.getDate() + dir); return periodOf(iso(d));
+}
+function periodLabel(p) {
+  const a = parse(p.from), b = parse(p.to);
+  return `${a.getDate()}–${b.getDate()} ${MONTHS[b.getMonth()]}${b.getFullYear() !== new Date().getFullYear() ? ' ' + b.getFullYear() : ''}`;
+}
+function dayLabel(s) {
+  if (s === today()) return 'Сегодня';
+  if (s === yesterday()) return 'Вчера';
+  const d = parse(s); return `${WD[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+
+const I = {
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+  team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.5 3.5 5.2"/></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>',
+  gauge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  left: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  right: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6v12M15 6v12"/></svg>',
+};
+
+/* ================== ДЕМО-СЕРВЕР ================== */
+const Demo = (() => {
+  const PRICE = [['Футболки / лонгсливы',1200],['Свитшоты',1400],['Рубашка',2100],['Рубашка лонг',2600],['Китель',2400],['Китель фулл лонг',2600],['Брюки',1400],['Брюки бум',1700],['Фартук цельный',1600],['Фартук две лопасти',1650],['Крепление крест-накрест',1800],['Фартук поясной мини',1150],['Фартук поясной ту-ван-лонг',1200],['Жилет',2400],['Куверты',400],['Шоппер с дном',550],['Шоппер',500],['Рубашка флис',2300],['Джемпер флис',2400]];
+  const STAFF = ['Динара','Антонина','Фариза','Юи','Малика'];
+  const CUT = [['Футболки / лонгсливы',600,550,500,450],['Свитшоты',800,750,700,650],['Рубашки',900,850,800,750],['Кителя classic, shirt, full-long, zhaz',1000,950,900,850],['Брюки boom, nice, right, slim',700,650,600,550],['Фартуки цельные',600,550,500,450],['Фартуки две лопасти',700,650,600,550],['Фартук mimi, mini one, bag big, bag small, fold',500,465,430,395],['Фартук поясной two-one-long',550,510,470,430],['Жилеты',1000,950,900,850],['Куверты',160,148,138,128],['Шоппер с дном',200,185,170,155],['Шоппер',180,165,150,135],['Рубашка флис',1050,1000,950,900],['Джемпер флис',1100,1050,1000,950]];
+  const TIERS = [10, 35, 60];
+  const EMB = [['Принт', 'до 20×20', 450], ['Принт', 'больше 20×20', 500], ['Ланьярд', 'лента: пришивание + принт', 450]];
+  [['до 14×14', [400, 450, 500, 550, 600]], ['до 28×28', [500, 550, 600, 650, 700]], ['до 55×36', [900, 950, 1000, 1100, 1200]]]
+    .forEach(([sz, pr]) => ['1 цвет', '2 цвета', '3 цвета', '4 цвета', '5 цветов'].forEach((c, i) => EMB.push(['Вышивка', sz + ' · ' + c, pr[i]])));
+  const tierOf = q => { for (let i = 0; i < TIERS.length; i++) if (q <= TIERS[i]) return i; return TIERS.length; };
+  function seed() {
+    const db = {
+      price: PRICE.map(([name, price]) => ({ name, price, active: true })),
+      cut: CUT.map(([name, ...tiers]) => ({ name, tiers, active: true })),
+      emb: EMB.map(([name, variant, price]) => ({ name, variant, price, active: true })),
+      staff: STAFF.map(name => ({ name, pin: '1111', role: 'staff', section: 'sew', active: true })).concat([{ name: 'Гульнур', pin: '1111', role: 'staff', section: 'cut', active: true }, { name: 'Таня', pin: '1111', role: 'staff', section: 'emb', active: true }, { name: 'Фариза Проджект', pin: '1111', role: 'production', section: 'sew', active: true }, { name: 'Карина', pin: '1111', role: 'manager', section: 'sew', active: true }, { name: 'Евдокия', pin: '1111', role: 'manager', section: 'sew', active: true }, { name: 'Руководитель', pin: '0000', role: 'admin', section: 'sew', active: true }]),
+      entries: [],
+    };
+    const orders = ['Vanilla','Мойдадыр','Кофейня Зерно','Ресторан Арка','Отель Сапфир'];
+    for (let i = 0; i < 26; i++) {
+      const d = new Date(); d.setDate(d.getDate() - Math.floor(Math.random() * 18));
+      const p = PRICE[Math.floor(Math.random() * PRICE.length)];
+      const qty = 1 + Math.floor(Math.random() * 8);
+      db.entries.push({ id: uid(), date: iso(d), who: STAFF[i % STAFF.length], item: p[0], qty, price: p[1], sum: qty * p[1], order: orders[(i * 3 + Math.floor(i / 5)) % orders.length], created: new Date(d.getTime() - i * 6e5).toISOString().slice(0, 19), by: STAFF[i % STAFF.length] });
+    }
+    [[40, 0], [12, 3], [80, 10], [8, 1]].forEach(([qty, k], i) => {
+      const d = new Date(); d.setDate(d.getDate() - i * 2);
+      const c = CUT[k], price = c[1 + tierOf(qty)];
+      db.entries.push({ id: uid(), date: iso(d), who: 'Гульнур', item: c[0], qty, price, sum: qty * price, order: orders[i], created: d.toISOString().slice(0, 19), by: 'Гульнур', section: 'cut' });
+    });
+    [[3, 7], [20, 2], [6, 16]].forEach(([qty, k], i) => {
+      const d = new Date(); d.setDate(d.getDate() - i * 3);
+      const [name, variant, price] = EMB[k];
+      db.entries.push({ id: uid(), date: iso(d), who: 'Таня', item: `${name} (${variant.split(' · ').join(', ')})`, qty, price, sum: qty * price, order: orders[i + 1], created: d.toISOString().slice(0, 19), by: 'Таня', section: 'emb' });
+    });
+    Object.assign(db, demoOrdersSeed());
+    return db;
+  }
+  function demoOrdersSeed() {
+    const G = ['Футболка / лонгслив', 'Свитшоты', 'Рубашки (classic, oversize, oh jacket)', 'Рубашки длинный рукав (classic long, classic jacket)',
+      'Китель (shirt, classic, full)', 'Китель (full long, zhaz)', 'Брюки (nice, slim, right)', 'Брюки (boom)',
+      'Фартуки цельные (classic, light, much, eco, constant, ai)', 'Фартук две лопасти (two, two contract short, X)',
+      'Фартук поясной (mini, mini mini, mini one, fold)', 'Плечевой (bag small, bag big)', 'Фартук поясной (two, one, two-long, ami, pocket, de pocket)',
+      'Жилеты (vkus, simple, japan)', 'Куверты', 'Рубашка флис', 'Джемпер флис', 'Шоппер с дном', 'Шоппер', 'Головные уборы (docker, fittie, nomi, ray cap)'];
+    const SEW = { 'Юи': [20, 15, 8, 6, 7, 6, 11, 8, 15, 12, 20, 12, 15, 8, 20, 6, 7, 15, 15, 0], 'Малика': [10, 0, 3, 0, 0, 0, 8, 8, 10, 5, 30, 10, 6, 3, 28, 0, 0, 15, 15, 15],
+      'Динара': [35, 10, 17.5, 13.5, 0, 13.5, 20, 15, 0, 0, 0, 0, 0, 14.5, 0, 10, 10, 0, 0, 0], 'Фариза': [17.5, 17.5, 12.5, 10, 0, 7.5, 17, 14, 13.5, 9, 25, 17.5, 12.5, 0, 24, 0, 0, 15, 15, 15],
+      'Антонина': [15, 10, 10, 6, 8, 6, 12, 7, 10, 8, 15, 0, 10, 7, 20, 6, 5, 15, 15, 15] };
+    const CUT = [50, 40, 20, 15, 15, 15, 20, 20, 50, 50, 70, 70, 50, 20, 200, 20, 20, 40, 40, 50];
+    const norms = [];
+    Object.keys(SEW).forEach(who => SEW[who].forEach((v, i) => { if (v > 0) norms.push({ section: 'Пошив', group: G[i], who, perShift: v }); }));
+    CUT.forEach((v, i) => norms.push({ section: 'Крой', group: G[i], who: 'Гульнур', perShift: v }));
+    const pack = [];
+    [['до 10', [25, 35, 35]], ['10–30', [55, 65, 65]], ['30–50', [270, 300, 330]], ['50–100', [540, 720, 720]]]
+      .forEach(([size, v]) => ['Одинаковые изделия', 'Разные размеры и модели', 'Инд. комплект'].forEach((type, i) => pack.push({ size, type, min: v[i] })));
+    const D = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+    const O = (id, name, acc, due, status, extra) => Object.assign({ id, name, accepted: D(acc), due: due == null ? '' : D(due), priority: false, complex: false, status, stage: '', stagePct: 0,
+      fabricDate: '', packType: 'Разные размеры и модели', comment: '', firstEta: '', eta: '', doneAt: '', createdBy: 'Карина', created: D(acc) + 'T10:00:00' }, extra || {});
+    const orders = [
+      O('d1', '323 Cafe', -10, 3, 'work', { stage: 'sew', stagePct: 25 }),
+      O('d2', 'sip', -8, 5, 'work', { stage: 'emb', stagePct: 50 }),
+      O('d3', 'mongol', -6, 8, 'work', { stage: 'cut', stagePct: 0, packType: 'Инд. комплект' }),
+      O('d4', 'Мята Алтынай', -3, 12, 'wait_fabric', { fabricDate: D(2) }),
+      O('d5', 'La Terrasse', -1, 10, 'wait_client', { comment: 'Клиент выбирает цвет ткани' }),
+      O('d6', 'Chehil', -20, -18, 'done', { doneAt: D(-18) }),
+      O('d7', 'Пекарня Утро', 0, null, 'new', { comment: 'Внесла Карина' }),
+    ];
+    const P = (orderId, pos, g, model, qty, extra) => Object.assign({ orderId, pos, group: G[g], model, fabric: '', color: '', qty, sizes: '', comment: '' }, extra || {});
+    const positions = [
+      P('d1', 1, 2, 'Рубашка Стойка Оверсайз', 10, { fabric: 'ДАК', color: '#14', sizes: 'S 165–170 — 5; M 171–176 — 5' }), P('d1', 2, 13, 'Жилет Simple', 5, { fabric: 'ДАК', color: '#14' }), P('d1', 3, 0, 'Футболка Оверсайз', 5, { fabric: 'двухнитка', color: 'песочный №3' }),
+      P('d2', 1, 0, 'Лонгслив Классик', 15, { fabric: 'трёхнитка', color: '#223', sizes: 'XL 7; 3XL 4; 4XL 2; 2XL 2' }),
+      P('d3', 1, 4, 'Китель Фулл', 1, { fabric: 'покер', color: 'красный #7', sizes: '5XL р165 — Зухра' }), P('d3', 2, 5, 'Китель Фулл Лонг', 12, { fabric: 'покер', color: 'чёрный / серый / белый' }),
+      P('d4', 1, 0, 'Лонгслив Классик', 10, { fabric: 'трёхнитка', color: '#219' }), P('d4', 2, 10, 'Фартук Mini One', 10, { fabric: 'лидер', color: 'чёрный' }),
+      P('d5', 1, 4, 'Китель Shirt', 3, { fabric: 'ДАК' }), P('d5', 2, 6, 'Брюки Slim', 2, { fabric: 'Сатори' }), P('d5', 3, 9, 'Фартук две лопасти Ту', 1), P('d5', 4, 12, 'Фартук поясной Ту Лонг', 2),
+      P('d6', 1, 2, 'Рубашка Оверсайз', 2, { fabric: 'Сатори', color: 'тёмно-синий' }),
+      P('d7', 1, 9, 'Фартук две лопасти', 25, { fabric: 'лидер', color: 'чёрный' }),
+    ];
+    const E = (orderId, pos, place, w, h, density, extra) => Object.assign({ orderId, pos, kind: 'Вышивка', place, w, h, colors: 1, density, detail: 'Средняя', newDesign: false, screenMin: '', comment: '' }, extra || {});
+    const embs = [
+      E('d1', 1, 'Грудь', 10, 0, 'Частичное', { screenMin: 12 }), E('d1', 1, 'Спина', 25, 15, 'Частичное'), E('d1', 2, 'Спина', 25, 15, 'Частичное'), E('d1', 3, 'Спина', 25, 15, 'Частичное'),
+      E('d2', 1, 'Грудь', 10, 4, 'Частичное', { screenMin: 9 }), E('d2', 1, 'Спина', 7, 3, 'Контур'),
+      E('d3', 1, 'Грудь', 10, 4, 'Частичное', { newDesign: true, detail: 'Низкая' }), E('d3', 2, 'Грудь', 10, 4, 'Частичное', { detail: 'Низкая' }),
+      E('d4', 1, 'Грудь', 10, 0, 'Частичное', { newDesign: true }), E('d4', 1, 'Спина', 22, 15, 'Частичное'),
+      E('d5', 1, 'Грудь', 10, 0, 'Частичное', { newDesign: true }), E('d5', 3, 'Грудь', 12, 0, 'Частичное'),
+      E('d6', 1, 'Спина', 0, 36, 'Контур'),
+    ];
+    const calendar = [{ from: D(4), to: D(5), what: 'ждём ремонтника', who: 'Швейная машина', type: 'Поломка' }];
+    const history = [{ date: D(-10) + 'T10:00:00', orderId: 'd1', order: '323 Cafe', what: 'Заказ принят', from: '', to: '20 шт', etaBefore: '', etaAfter: D(2), by: 'Карина' },
+      { date: D(-4) + 'T15:00:00', orderId: 'd1', order: '323 Cafe', what: 'Статус', from: 'В работе · Вышивка 50%', to: 'В работе · Пошив 25%', etaBefore: D(2), etaAfter: D(3), by: 'Руководитель' }];
+    return { orders, positions, embs, history, calendar, norms, pack, params: {} };
+  }
+  let db = store.get('demo-db7') || seed();
+  const save = () => store.set('demo-db7', db);
+  const wait = () => new Promise(r => setTimeout(r, 250));
+  async function handle(action, req) {
+    await wait();
+    if (action === 'staff') return { ok: true, staff: db.staff.filter(s => s.active).map(({ name, role, section }) => ({ name, role, section })) };
+    const user = db.staff.find(s => s.active && s.name === req.name && s.pin === String(req.pin));
+    if (!user) throw new ApiError('Неверный PIN');
+    const admin = user.role === 'admin';
+    switch (action) {
+      case 'init': {
+        const seen = new Set(), orders = [];
+        db.orders.filter(o => o.status !== 'done').map(o => o.name).concat([...db.entries].reverse().map(e => (e.order || '').trim()))
+          .forEach(o => { if (o && !seen.has(o.toLowerCase())) { seen.add(o.toLowerCase()); orders.push(o); } });
+        const sec = user.section;
+        return { ok: true, user: { name: user.name, role: user.role, section: sec }, tiers: TIERS,
+          price: admin || sec === 'sew' ? db.price.filter(p => admin || p.active) : [],
+          cut: admin || sec === 'cut' ? db.cut.filter(p => admin || p.active) : [],
+          emb: admin || sec === 'emb' ? db.emb.filter(p => admin || p.active) : [],
+          staff: admin ? db.staff : db.staff.filter(s => s.active).map(({ name, role, section }) => ({ name, role, section })), orders };
+      }
+      case 'entries': {
+        const who = admin ? (req.who || '') : user.name;
+        return { ok: true, entries: db.entries.filter(e => (!req.from || e.date >= req.from) && (!req.to || e.date <= req.to) && (!who || e.who === who)).sort((a, b) => (b.date + b.created).localeCompare(a.date + a.created)) };
+      }
+      case 'add': {
+        const added = [];
+        for (const it of req.items) {
+          if (db.entries.some(e => e.id === it.id)) continue;
+          const who = admin && it.who ? it.who : user.name;
+          const sec = (db.staff.find(x => x.name === who) || {}).section;
+          const cut = sec === 'cut', emb = sec === 'emb';
+          const p = emb ? db.emb.find(x => x.name === it.item && x.variant === (it.variant || '') && x.active) : (cut ? db.cut : db.price).find(x => x.name === it.item && x.active);
+          if (!p) throw new ApiError('Нет в прайсе: ' + it.item);
+          const price = cut ? p.tiers[tierOf(+it.qty)] : p.price;
+          const title = emb && it.variant ? `${it.item} (${it.variant.split(' · ').join(', ')})` : it.item;
+          const e = { id: it.id, date: it.date, who, item: title, qty: +it.qty, price, sum: price * it.qty, order: it.order || '', created: new Date().toISOString().slice(0, 19), by: user.name, section: sec || 'sew' };
+          db.entries.push(e); added.push(e);
+        }
+        save(); return { ok: true, added };
+      }
+      case 'delete': {
+        const e = db.entries.find(x => x.id === req.id);
+        if (!e) throw new ApiError('Запись не найдена');
+        if (!admin && e.who !== user.name) throw new ApiError('Можно удалять только свои записи');
+        db.entries = db.entries.filter(x => x.id !== req.id); save(); return { ok: true };
+      }
+      case 'savePrice': if (!admin) throw new ApiError('Нет доступа'); db.price = req.price; save(); return { ok: true, price: db.price };
+      case 'ordersBundle': {
+        if (user.role === 'staff') throw new ApiError('Нет доступа');
+        const done = {};
+        db.entries.forEach(e => { const k = String(e.order || '').trim().toLowerCase(); if (!k) return; done[k] = done[k] || { cut: 0, emb: 0, sew: 0 }; done[k][e.section || 'sew'] += e.qty; });
+        return JSON.parse(JSON.stringify({ ok: true, orders: db.orders, positions: db.positions, embs: db.embs, history: db.history, calendar: db.calendar,
+          norms: db.norms, pack: db.pack, params: db.params, done, staff: db.staff.filter(s => s.active).map(({ name, role, section }) => ({ name, role, section })) }));
+      }
+      case 'saveOrder': {
+        if (user.role === 'staff') throw new ApiError('Нет доступа');
+        const o = req.order; if (!String(o.name || '').trim()) throw new ApiError('Укажите название заказа');
+        const old = db.orders.find(x => x.id === o.id);
+        if (user.role === 'manager') { if (old && old.status !== 'new') throw new ApiError('Заказ уже у управляющего — изменения через Фаризу Проджект'); o.status = 'new'; }
+        const id = old ? old.id : uid();
+        const qty = l => l.reduce((a, p) => a + (Number(p.qty) || 0), 0);
+        const now = new Date().toISOString().slice(0, 19);
+        const stt = x => ({ new: 'Новый', wait_client: 'Ждём клиента', wait_fabric: 'Ждём ткань', work: 'В работе', done: 'Сдан' }[x.status]) + (x.status === 'work' ? ' · ' + ({ cut: 'Крой', emb: 'Вышивка', sew: 'Пошив', pack: 'Упаковка' }[x.stage]) + ' ' + (x.stagePct || 0) + '%' : '');
+        const H = (what, from, to) => db.history.push({ date: now, orderId: id, order: o.name, what, from, to, etaBefore: o.etaBefore || '', etaAfter: o.eta || '', by: user.name });
+        if (!old) H('Заказ принят', '', qty(req.positions) + ' шт');
+        else {
+          if (stt(old) !== stt(o)) H('Статус', stt(old), stt(o));
+          const oq = qty(db.positions.filter(p => p.orderId === id)); if (oq !== qty(req.positions)) H('Количество', oq + ' шт', qty(req.positions) + ' шт');
+          if ((old.due || '') !== (o.due || '')) H('Срок клиента', old.due, o.due);
+        }
+        const rec = Object.assign({}, o, { id, firstEta: old?.firstEta || o.eta, created: old?.created || now, createdBy: old?.createdBy || user.name, doneAt: o.status === 'done' ? (o.doneAt || iso(new Date())) : '' });
+        delete rec.etaBefore;
+        db.orders = db.orders.filter(x => x.id !== id).concat([rec]);
+        db.positions = db.positions.filter(p => p.orderId !== id).concat(req.positions.map((p, i) => Object.assign({}, p, { orderId: id, pos: i + 1, qty: Number(p.qty) })));
+        db.embs = db.embs.filter(e => e.orderId !== id).concat(req.embs.map(e => Object.assign({}, e, { orderId: id })));
+        save(); return { ok: true, order: rec };
+      }
+      case 'deleteOrder': if (!admin && user.role !== 'production') throw new ApiError('Нет доступа');
+        db.orders = db.orders.filter(x => x.id !== req.id); db.positions = db.positions.filter(p => p.orderId !== req.id); db.embs = db.embs.filter(e => e.orderId !== req.id); save(); return { ok: true };
+      case 'addCalendar': if (!admin && user.role !== 'production') throw new ApiError('Нет доступа'); db.calendar.push(req.event); save(); return { ok: true, calendar: db.calendar };
+      case 'saveEmbPrice': if (!admin) throw new ApiError('Нет доступа'); db.emb = req.emb; save(); return { ok: true, emb: db.emb };
+      case 'saveCutPrice': if (!admin) throw new ApiError('Нет доступа'); db.cut = req.cut; save(); return { ok: true, cut: db.cut };
+      case 'saveStaff': if (!admin) throw new ApiError('Нет доступа');
+        if (req.staff.some(s => !/^\d{4}$/.test(s.pin))) throw new ApiError('PIN должен быть из 4 цифр');
+        if (!req.staff.some(s => s.role === 'admin' && s.active)) throw new ApiError('Должен остаться хотя бы один активный руководитель');
+        db.staff = req.staff; save(); return { ok: true, staff: db.staff };
+    }
+    throw new ApiError('Неизвестное действие');
+  }
+  return { handle, reset() { db = seed(); save(); } };
+})();
+
+/* ================== API ================== */
+class ApiError extends Error {}
+const DEMO = !CONFIG.API_URL;
+
+async function api(action, data = {}) {
+  const body = { action, name: S.user?.name ?? data.name, pin: S.pin ?? data.pin, ...data };
+  if (DEMO) return Demo.handle(action, body);
+  const res = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' });
+  let j;
+  try { j = await res.json(); } catch { throw new ApiError('Сервер ответил с ошибкой — проверьте ссылку API и доступ «Все»'); }
+  if (!j.ok) throw new ApiError(j.error || 'Ошибка');
+  return j;
+}
+
+/* ================== СОСТОЯНИЕ ================== */
+const S = {
+  user: null, pin: null,
+  price: [], cut: [], emb: [], tiers: [10, 35, 60], staff: [], orders: [],
+  priceTab: 'sew', editCut: null, editEmb: null,
+  tab: 'add',
+  period: periodOf(today()),
+  entries: null, loading: false,
+  date: today(), order: '', forWho: '', q: '',
+  cart: [],
+  filter: '',
+  queue: store.get('queue', []),
+  login: { name: store.get('lastName', ''), pin: '' , names: [] },
+  editPrice: null, editStaff: null,
+  menu: false,
+};
+
+const isAdmin = () => S.user?.role === 'admin';
+const homeTab = () => ['manager', 'production'].includes(S.user?.role) ? 'orders' : S.user?.role === 'admin' ? 'summary' : 'add';
+
+/* ================== ОТРИСОВКА ================== */
+function render() {
+  const app = $('#app');
+  if (!S.user) { app.innerHTML = viewLogin(); return; }
+  const tabs = isAdmin()
+    ? [['orders', 'Заказы', I.box], ['load', 'Загрузка', I.gauge], ['summary', 'Свод', I.chart], ['entries', 'Записи', I.list], ['more', 'Ещё', I.more]]
+    : (isManager() || S.user.role === 'production') ? [['orders', 'Заказы', I.box], ['load', 'Загрузка', I.gauge]]
+    : [['add', 'Внести', I.plus], ['entries', 'Мои работы', I.list]];
+  const views = { add: viewAdd, entries: viewEntries, summary: viewSummary, price: viewPrice, team: viewTeam,
+    orders: viewOrders, order: viewOrderEdit, load: viewLoad, more: viewMore };
+  const tabOn = k => S.tab === k || (k === 'more' && ['add', 'price', 'team'].includes(S.tab)) || (k === 'orders' && S.tab === 'order');
+  app.innerHTML = `
+    <header class="top">
+      <div class="hello"><b>${esc(S.user.role !== 'staff' ? 'Цех LA OMUT' : 'Привет, ' + S.user.name)}</b><span>${DEMO ? 'демо-режим · ' : ''}${isAdmin() ? 'руководитель' : isManager() ? 'продажи · ' + esc(S.user.name) : S.user.role === 'production' ? 'производство · ' + esc(S.user.name) : S.user.section === 'cut' ? 'учёт кроя' : S.user.section === 'emb' ? 'вышивка и принты' : 'учёт работы'}</span></div>
+      ${myQueue().length ? `<span class="sync" title="Ждут отправки">⏳ ${myQueue().length}</span>` : ''}
+      <button class="icon-btn" data-act="menu" aria-label="Меню">${I.more}</button>
+    </header>
+    ${S.menu ? `<div class="menu">
+        <button data-act="reload">Обновить данные</button>
+        ${DEMO ? '<button data-act="demo-reset">Сбросить демо-данные</button>' : ''}
+        <button data-act="logout" style="color:var(--danger)">Выйти</button>
+      </div>` : ''}
+    <main class="main">${views[S.tab]()}</main>
+    ${S.tab === 'add' && S.cart.length ? viewCartBar() : ''}
+    <nav class="tabs"><div class="tabs-in">${tabs.map(([k, l, ic]) => `<button class="tab ${tabOn(k) ? 'on' : ''}" data-act="tab" data-v="${k}">${ic}<span>${l}</span></button>`).join('')}</div></nav>`;
+}
+
+function viewLogin() {
+  const L = S.login;
+  return `<div class="login">
+    <div class="brand">LA OMUT<small>Учёт работы швейного цеха</small></div>
+    <div class="stitch"></div>
+    <div class="label">Кто вы?</div>
+    <div class="chips">${L.names.length ? L.names.map(n => `<button class="chip ${L.name === n.name ? 'on' : ''}" data-act="pick" data-v="${esc(n.name)}">${esc(n.name)}</button>`).join('') : '<div class="spinner"></div>'}</div>
+    <div class="pin-wrap ${L.name ? '' : 'hidden'}">
+      <div class="label" style="text-align:center">PIN-код</div>
+      <div class="dots" id="dots">${[0, 1, 2, 3].map(i => `<span class="dot ${i < L.pin.length ? 'on' : ''}"></span>`).join('')}</div>
+      <div class="keypad">
+        ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="key" data-act="key" data-v="${n}">${n}</button>`).join('')}
+        <span></span><button class="key" data-act="key" data-v="0">0</button><button class="key ghost" data-act="key" data-v="back">Стереть</button>
+      </div>
+    </div>
+    ${DEMO ? '<div class="demo-note">Демо: PIN 1111 у всех (швеи, Карина, Фариза Проджект), руководителя — 0000</div>' : ''}
+  </div>`;
+}
+
+function periodBar() {
+  const cur = periodOf(today());
+  return `<div class="period">
+    <button data-act="period" data-v="-1" aria-label="Назад">${I.left}</button>
+    <b>${periodLabel(S.period)}${S.period.from === cur.from ? ' · сейчас' : ''}</b>
+    <button data-act="period" data-v="1" aria-label="Вперёд" ${S.period.from >= cur.from ? 'disabled style="opacity:.25"' : ''}>${I.right}</button>
+  </div>`;
+}
+
+function myTotal() {
+  const list = (S.entries || []).filter(e => isAdmin() ? true : e.who === S.user.name);
+  return { sum: list.reduce((a, e) => a + e.sum, 0), qty: list.reduce((a, e) => a + e.qty, 0) };
+}
+
+function viewAdd() {
+  const t = myTotal();
+  const pendingSum = myQueue().filter(x => x.date >= S.period.from && x.date <= S.period.to).reduce((a, x) => a + x.qty * priceFor(x.item, x.qty, x.who || S.user.name, x.variant), 0);
+  const verb = isEmbFor(target()) ? 'сделано' : isCutFor(target()) ? 'раскроено' : 'сшито';
+  const customDate = S.date !== today() && S.date !== yesterday();
+  return `
+    ${isAdmin() ? '' : `<div class="hero">
+      <div class="k">Заработано · ${periodLabel(S.period)}</div>
+      <div class="v num">${S.entries ? fmt(t.sum + pendingSum) : '…'}</div>
+      <div class="s">${S.entries ? `${t.qty} ${plural(t.qty, 'изделие', 'изделия', 'изделий')}` : 'загрузка'}${pendingSum ? ' · часть ждёт отправки' : ''}</div>
+    </div>`}
+    ${isAdmin() ? `<div class="section" style="margin-top:6px"><div class="label">За кого вносим</div>
+      <div class="chips">${S.staff.filter(s => s.active && s.role === 'staff').map(s => `<button class="chip sm ${S.forWho === s.name ? 'on' : ''}" data-act="forwho" data-v="${esc(s.name)}">${esc(s.name)}</button>`).join('')}</div></div>` : ''}
+    <div class="section"><div class="label">Когда ${verb}</div>
+      <div class="seg">
+        <button class="${S.date === today() ? 'on' : ''}" data-act="date" data-v="${today()}">Сегодня</button>
+        <button class="${S.date === yesterday() ? 'on' : ''}" data-act="date" data-v="${yesterday()}">Вчера</button>
+        <label class="datepick ${customDate ? 'on' : ''}"><span>${customDate ? (d => `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}.`)(parse(S.date)) : 'Другой день'}</span>
+          <input type="date" value="${S.date}" max="${today()}" data-in="date" aria-label="Другая дата"></label>
+      </div>
+    </div>
+    <div class="section"><div class="label">Заказ / клиент</div>
+      <input list="orders" placeholder="Например: Vanilla" value="${esc(S.order)}" data-in="order" autocomplete="off">
+      <datalist id="orders">${S.orders.map(o => `<option value="${esc(o)}">`).join('')}</datalist>
+    </div>
+    <div class="section"><div class="row between" style="margin-bottom:10px"><div class="label" style="margin:0">Что ${verb}</div></div>
+      <div class="search">${I.search}<input placeholder="Поиск изделия" value="${esc(S.q)}" data-in="q" autocomplete="off"></div>
+      <div id="grid">${itemsGrid()}</div>
+    </div>
+    ${S.cart.length ? '<div style="height:70px"></div>' : ''}`;
+}
+
+function itemsGrid() {
+  const inCart = {}; S.cart.forEach(c => inCart[c.item] = (inCart[c.item] || 0) + c.qty);
+  const q = S.q.trim().toLowerCase();
+  if (isAdmin() && !S.forWho) return '<div class="empty">Сначала выберите, за кого вносим</div>';
+  const cut = isCutFor(target());
+  const items = listFor(target()).filter(p => p.active && (!q || p.name.toLowerCase().includes(q)));
+  if (!items.length) return '<div class="empty">Ничего не найдено</div>';
+  const emb = isEmbFor(target());
+  const priceText = p => emb ? (p.min === p.max ? `${fmt(p.min)} / шт` : `${nf(p.min)}–${fmt(p.max)}`)
+    : cut ? `${nf(p.tiers[0])} → ${fmt(p.tiers[p.tiers.length - 1])} / шт` : `${fmt(p.price)} / шт`;
+  return `<div class="grid" style="margin-top:10px">${items.map(p => `<button class="item ${inCart[p.name] ? 'in' : ''}" data-act="item" data-v="${esc(p.name)}">
+    ${inCart[p.name] ? `<span class="badge">${inCart[p.name]}</span>` : ''}
+    <span class="n">${esc(p.name)}</span><span class="p">${priceText(p)}</span></button>`).join('')}</div>`;
+}
+
+const priceOf = name => (S.price.find(p => p.name === name) || {}).price || 0;
+const sectionOf = name => {
+  if (S.user && name === S.user.name && S.user.section) return S.user.section;
+  return (S.staff.find(s => s.name === name) || {}).section || 'sew';
+};
+const target = () => isAdmin() ? S.forWho : S.user.name;
+const isCutFor = who => !!who && sectionOf(who) === 'cut';
+const isEmbFor = who => !!who && sectionOf(who) === 'emb';
+const SECTION_LABEL = { cut: 'крой', emb: 'вышивка' };
+const variantText = v => String(v || '').split(' · ').join(', ');
+const titleOf = (item, variant) => variant ? `${item} (${variantText(variant)})` : item;
+function embGroups() {
+  const g = new Map();
+  S.emb.filter(p => p.active !== false).forEach(p => { if (!g.has(p.name)) g.set(p.name, []); g.get(p.name).push(p); });
+  return [...g.entries()].map(([name, vars]) => ({ name, vars, active: true, min: Math.min(...vars.map(v => v.price)), max: Math.max(...vars.map(v => v.price)) }));
+}
+const tierIdx = q => { const t = S.tiers; for (let i = 0; i < t.length; i++) if (q <= t[i]) return i; return t.length; };
+const tierLabels = () => S.tiers.map((t, i) => `${i ? S.tiers[i - 1] + 1 : 1}–${t}`).concat([`${S.tiers[S.tiers.length - 1] + 1}+`]);
+function priceFor(item, qty, who, variant) {
+  if (isEmbFor(who)) { const p = S.emb.find(x => x.name === item && x.variant === (variant || '')); return p ? p.price : 0; }
+  if (isCutFor(who)) { const p = S.cut.find(x => x.name === item); return p ? (p.tiers[tierIdx(qty)] || 0) : 0; }
+  return priceOf(item);
+}
+const listFor = who => isEmbFor(who) ? embGroups() : isCutFor(who) ? S.cut : S.price;
+const nf = n => new Intl.NumberFormat('ru-RU').format(Math.round(n || 0));
+
+function viewCartBar() {
+  const sum = S.cart.reduce((a, c) => a + c.qty * priceFor(c.item, c.qty, target(), c.variant), 0);
+  const n = S.cart.length;
+  return `<div class="cartbar"><div class="in">
+    <button class="t" data-act="cart" style="text-align:left;color:inherit"><span>${n} ${plural(n, 'позиция', 'позиции', 'позиций')} · изменить</span><b class="num">${fmt(sum)}</b></button>
+    <button class="btn" data-act="send">Отправить</button>
+  </div></div>`;
+}
+
+function groupByDay(list) {
+  const g = new Map();
+  list.forEach(e => { if (!g.has(e.date)) g.set(e.date, []); g.get(e.date).push(e); });
+  return [...g.entries()];
+}
+
+function canDelete(e) {
+  if (isAdmin()) return true;
+  if (e.who !== S.user.name) return false;
+  const c = Date.parse(e.created); return !c || Date.now() - c < CONFIG.STAFF_DELETE_DAYS * 864e5;
+}
+
+function entryRow(e, pending) {
+  const sub = [isAdmin() ? e.who : '', e.order, `${fmt(e.price)} × ${e.qty}`].filter(Boolean).map(esc).join(' · ');
+  return `<div class="entry ${pending ? 'pending' : ''}">
+    <div class="q num">${e.qty}</div>
+    <div class="t"><b>${esc(e.item)}</b><span>${pending ? '⏳ ждёт отправки · ' : ''}${sub}</span></div>
+    <div class="sum num">${fmt(e.sum)}</div>
+    ${pending ? `<button class="del" data-act="unqueue" data-v="${e.id}" aria-label="Убрать">${I.x}</button>`
+      : canDelete(e) ? `<button class="del" data-act="del" data-v="${e.id}" aria-label="Удалить">${I.x}</button>` : ''}
+  </div>`;
+}
+
+function viewEntries() {
+  if (!S.entries) return periodBar() + '<div class="spinner"></div>';
+  let list = S.entries;
+  if (isAdmin() && S.filter) list = list.filter(e => e.who === S.filter);
+  const pending = myQueue().filter(x => x.date >= S.period.from && x.date <= S.period.to && (isAdmin() ? (!S.filter || x.who === S.filter) : true))
+    .map(x => { const who = x.who || S.user.name, price = priceFor(x.item, x.qty, who, x.variant); return { ...x, item: titleOf(x.item, x.variant), who, price, sum: price * x.qty }; });
+  const sum = list.reduce((a, e) => a + e.sum, 0) + pending.reduce((a, e) => a + e.sum, 0);
+  const qty = list.reduce((a, e) => a + e.qty, 0) + pending.reduce((a, e) => a + e.qty, 0);
+  const days = groupByDay(list);
+  return `${periodBar()}
+    ${isAdmin() ? `<div class="chips" style="margin-top:12px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">
+      <button class="chip sm ${!S.filter ? 'on' : ''}" data-act="filter" data-v="">Все</button>
+      ${S.staff.filter(s => s.role === 'staff').map(s => `<button class="chip sm ${S.filter === s.name ? 'on' : ''}" data-act="filter" data-v="${esc(s.name)}" style="white-space:nowrap">${esc(s.name)}</button>`).join('')}
+    </div>` : ''}
+    <div class="hero" style="margin-top:12px">
+      <div class="k">${isAdmin() ? (S.filter ? esc(S.filter) : 'Все швеи') : 'Итого за период'}</div>
+      <div class="v num">${fmt(sum)}</div>
+      <div class="s">${qty} ${plural(qty, 'изделие', 'изделия', 'изделий')} · ${list.length + pending.length} ${plural(list.length + pending.length, 'запись', 'записи', 'записей')}</div>
+    </div>
+    ${pending.length ? `<div class="day"><span>Ждут отправки</span></div><div class="list">${pending.map(e => entryRow(e, true)).join('')}</div>` : ''}
+    ${days.map(([d, es]) => `<div class="day"><span>${dayLabel(d)}</span><span>${fmt(es.reduce((a, e) => a + e.sum, 0))}</span></div>
+      <div class="list">${es.map(e => entryRow(e)).join('')}</div>`).join('')}
+    ${!list.length && !pending.length ? '<div class="empty"><div class="e">🧵</div>За этот период записей нет</div>' : ''}`;
+}
+
+function viewSummary() {
+  if (!S.entries) return periodBar() + '<div class="spinner"></div>';
+  const by = {};
+  S.staff.filter(s => s.role === 'staff').forEach(s => by[s.name] = { sum: 0, qty: 0, n: 0, active: s.active });
+  S.entries.forEach(e => { const b = by[e.who] || (by[e.who] = { sum: 0, qty: 0, n: 0 }); b.sum += e.sum; b.qty += e.qty; b.n++; });
+  const rows = Object.entries(by).filter(([, b]) => b.n || b.active !== false).sort((a, b) => b[1].sum - a[1].sum);
+  const total = rows.reduce((a, [, b]) => a + b.sum, 0);
+  const qty = rows.reduce((a, [, b]) => a + b.qty, 0);
+  const max = Math.max(1, ...rows.map(([, b]) => b.sum));
+  const items = {};
+  S.entries.forEach(e => items[e.item] = (items[e.item] || 0) + e.qty);
+  const top = Object.entries(items).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return `${periodBar()}
+    <div class="hero" style="margin-top:12px">
+      <div class="k">К выплате за период</div>
+      <div class="v num">${fmt(total)}</div>
+      <div class="s">${qty} ${plural(qty, 'изделие', 'изделия', 'изделий')} · ${rows.filter(r => r[1].n).length} из ${rows.length} швей</div>
+    </div>
+    <div class="section"><div class="label">По швеям</div>
+      <div class="list">${rows.map(([name, b]) => `<button class="who" data-act="open-who" data-v="${esc(name)}">
+        <span class="ava" style="background:${colorFor(name)}">${esc(name[0] || '?')}</span>
+        <span class="t"><span class="row between"><b>${esc(name)}${SECTION_LABEL[sectionOf(name)] ? `<span class="tagcut">${SECTION_LABEL[sectionOf(name)]}</span>` : ''}</b><b class="num">${fmt(b.sum)}</b></span>
+          <span class="muted" style="font-size:13px">${b.qty} ${plural(b.qty, 'изделие', 'изделия', 'изделий')} · ${b.n} ${plural(b.n, 'запись', 'записи', 'записей')}</span>
+          <span class="bar"><i style="width:${(b.sum / max * 100).toFixed(1)}%"></i></span></span>
+      </button>`).join('')}</div>
+    </div>
+    ${top.length ? `<div class="section"><div class="label">Чаще всего шили</div>
+      <div class="card">${top.map(([n, q]) => `<div class="row between" style="padding:6px 0"><span>${esc(n)}</span><b class="num">${q}</b></div>`).join('')}</div></div>` : ''}
+    <div class="section row gap8">
+      <button class="btn ghost" data-act="csv">Скачать таблицу (CSV)</button>
+    </div>`;
+}
+
+function viewPrice() {
+  const seg = `<div class="seg" style="margin:6px 0 14px">
+    <button class="${S.priceTab === 'sew' ? 'on' : ''}" data-act="ptab" data-v="sew">Пошив</button>
+    <button class="${S.priceTab === 'cut' ? 'on' : ''}" data-act="ptab" data-v="cut">Крой</button>
+    <button class="${S.priceTab === 'emb' ? 'on' : ''}" data-act="ptab" data-v="emb">Вышивка</button></div>`;
+  return seg + (S.priceTab === 'cut' ? viewCutPrice() : S.priceTab === 'emb' ? viewEmbPrice() : viewSewPrice());
+}
+
+function viewEmbPrice() {
+  const list = S.editEmb || S.emb.map(p => ({ ...p }));
+  S.editEmb = list;
+  return `<p class="help" style="margin:0 4px 14px">Изделие и вариант. Если вариант записан через « · » (например «до 28×28 · 3 цвета»), в приложении он выбирается двумя рядами кнопок: размер и цвета.</p>
+    ${list.map((p, i) => `<div class="cut-row ${p.active === false ? 'off-row' : ''}">
+      <div class="top"><input value="${esc(p.name)}" data-in="ename" data-i="${i}" placeholder="Изделие (Вышивка, Принт…)">
+        <button class="toggle ${p.active !== false ? 'on' : ''}" data-act="etoggle" data-v="${i}" aria-label="Вкл/выкл">${p.active !== false ? I.check : I.pause}</button></div>
+      <div class="top" style="grid-template-columns:minmax(0,1fr) 96px;margin-top:8px">
+        <input value="${esc(p.variant)}" data-in="evar" data-i="${i}" placeholder="Вариант (можно пусто)">
+        <input value="${esc(p.price)}" data-in="eprice" data-i="${i}" inputmode="numeric" placeholder="Цена" style="text-align:center"></div>
+    </div>`).join('')}
+    <div class="row gap8" style="margin-top:14px">
+      <button class="btn ghost" data-act="eadd">+ Строка</button>
+      <button class="btn" data-act="esave">Сохранить</button>
+    </div>`;
+}
+
+function viewCutPrice() {
+  const list = S.editCut || S.cut.map(p => ({ ...p, tiers: [...p.tiers] }));
+  S.editCut = list;
+  const labels = tierLabels();
+  return `<p class="help" style="margin:0 4px 14px">Цена за 1 шт. зависит от количества в одной записи. Новые цены действуют для новых записей.</p>
+    ${list.map((p, i) => `<div class="cut-row ${p.active === false ? 'off-row' : ''}">
+      <div class="top"><input value="${esc(p.name)}" data-in="cname" data-i="${i}" placeholder="Название">
+        <button class="toggle ${p.active !== false ? 'on' : ''}" data-act="ctoggle" data-v="${i}" aria-label="Вкл/выкл">${p.active !== false ? I.check : I.pause}</button></div>
+      <div class="tg">${labels.map((l, t) => `<label>${l} шт<input value="${esc(p.tiers[t] ?? '')}" data-in="ctier" data-i="${i}" data-t="${t}" inputmode="numeric"></label>`).join('')}</div>
+    </div>`).join('')}
+    <div class="row gap8" style="margin-top:14px">
+      <button class="btn ghost" data-act="cadd">+ Изделие</button>
+      <button class="btn" data-act="csave">Сохранить</button>
+    </div>`;
+}
+
+function viewSewPrice() {
+  const list = S.editPrice || S.price.map(p => ({ ...p }));
+  S.editPrice = list;
+  return `
+<p class="help" style="margin:0 4px 14px">Новая цена действует для новых записей. Старые записи сохраняют цену, по которой были внесены. Выключенные изделия швеи не видят.</p>
+    ${list.map((p, i) => `<div class="edit-row ${p.active === false ? 'off-row' : ''}">
+      <input value="${esc(p.name)}" data-in="pname" data-i="${i}" placeholder="Название">
+      <input value="${p.price}" data-in="pprice" data-i="${i}" inputmode="numeric" placeholder="Цена">
+      <button class="toggle ${p.active !== false ? 'on' : ''}" data-act="ptoggle" data-v="${i}" aria-label="Вкл/выкл">${p.active !== false ? I.check : I.pause}</button>
+    </div>`).join('')}
+    <div class="row gap8" style="margin-top:14px">
+      <button class="btn ghost" data-act="padd">+ Изделие</button>
+      <button class="btn" data-act="psave">Сохранить</button>
+    </div>`;
+}
+
+function viewTeam() {
+  const list = S.editStaff || S.staff.map(s => ({ ...s }));
+  S.editStaff = list;
+  return `<div class="label" style="margin-top:6px">Команда</div>
+    <p class="help" style="margin:0 4px 14px">Имя, PIN из 4 цифр, роль (швея, крой, вышивка, продажи, управляющий производством или руководитель). Выключенная сотрудница не сможет войти, но её записи сохранятся.</p>
+    ${list.map((s, i) => `<div class="edit-row staff ${s.active === false ? 'off-row' : ''}">
+      <input value="${esc(s.name)}" data-in="sname" data-i="${i}" placeholder="Имя">
+      <input value="${esc(s.pin)}" data-in="spin" data-i="${i}" inputmode="numeric" maxlength="4" placeholder="PIN">
+      <select data-in="srole" data-i="${i}">${[['sew', 'Швея'], ['cut', 'Крой'], ['emb', 'Вышив.'], ['manager', 'Продажи'], ['production', 'Управл.'], ['admin', 'Рук.']].map(([v, l]) => `<option value="${v}" ${(s.role !== 'staff' && s.role ? s.role : s.section || 'sew') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <button class="toggle ${s.active !== false ? 'on' : ''}" data-act="stoggle" data-v="${i}" aria-label="Вкл/выкл">${s.active !== false ? I.check : I.pause}</button>
+    </div>`).join('')}
+    <div class="row gap8" style="margin-top:14px">
+      <button class="btn ghost" data-act="sadd">+ Сотрудник</button>
+      <button class="btn" data-act="ssave">Сохранить</button>
+    </div>`;
+}
+
+/* ---------- Нижние листы ---------- */
+let sheetState = null;
+function openSheet(html) { $('#layer').innerHTML = `<div class="scrim" data-act="close"></div><div class="sheet"><div class="in"><div class="grab"></div>${html}</div></div>`; }
+function closeSheet() { $('#layer').innerHTML = ''; sheetState = null; }
+
+function openItem(name) {
+  if (isEmbFor(target())) {
+    const vars = S.emb.filter(p => p.name === name && p.active !== false).map(p => p.variant);
+    const split = vars.length > 1 && vars.every(v => v.includes(' · '));
+    const last = store.get('lastVar', {})[name];
+    const v0 = vars.includes(last) ? last : (vars[0] || '');
+    sheetState = { item: name, emb: true, vars, split, variant: v0, a: split ? v0.split(' · ')[0] : '', b: split ? v0.split(' · ').slice(1).join(' · ') : '', qty: 1 };
+    const inCart = S.cart.find(c => c.item === name && c.variant === v0);
+    if (inCart) sheetState.qty = inCart.qty;
+    drawItemSheet(); return;
+  }
+  const existing = S.cart.find(c => c.item === name);
+  sheetState = { item: name, qty: existing ? existing.qty : 1 };
+  drawItemSheet();
+}
+const sameLine = c => c.item === sheetState.item && (c.variant || '') === (sheetState.variant || '');
+function variantsHtml() {
+  const s = sheetState;
+  if (!s.emb || s.vars.length < 2) return s.emb && s.variant ? `<div class="muted" style="margin-top:4px">${esc(variantText(s.variant))}</div>` : '';
+  const chips = (list, cur, act) => `<div class="chips" style="margin-bottom:12px">${list.map(v => `<button class="chip sm ${v === cur ? 'on' : ''}" data-act="${act}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
+  if (!s.split) return `<div class="label" style="margin-top:16px">Вариант</div>` + chips(s.vars, s.variant, 'var');
+  const A = [...new Set(s.vars.map(v => v.split(' · ')[0]))];
+  const B = [...new Set(s.vars.filter(v => v.split(' · ')[0] === s.a).map(v => v.split(' · ').slice(1).join(' · ')))];
+  const labA = /\d+\s*[×x*]\s*\d+/.test(A[0]) ? 'Размер' : 'Параметр', labB = /цвет/.test(B[0] || '') ? 'Цветов' : 'Вариант';
+  return `<div class="label" style="margin-top:16px">${labA}</div>${chips(A, s.a, 'vara')}<div class="label">${labB}</div>${chips(B, s.b, 'varb')}`;
+}
+function tiersHtml() {
+  const p = S.cut.find(x => x.name === sheetState.item);
+  if (!p) return '';
+  const on = tierIdx(sheetState.qty), labels = tierLabels();
+  return p.tiers.map((v, i) => `<div class="tier ${i === on ? 'on' : ''}">${labels[i]} шт<b class="num">${nf(v)}</b></div>`).join('');
+}
+function sheetButton() {
+  const p = priceFor(sheetState.item, sheetState.qty, target(), sheetState.variant);
+  return `${S.cart.some(sameLine) ? 'Обновить' : 'Добавить'} · <span class="num">${fmt(p * sheetState.qty)}</span>`;
+}
+function drawItemSheet() {
+  const s = sheetState, cut = isCutFor(target()), p = priceFor(s.item, s.qty, target(), s.variant);
+  openSheet(`<h3>${esc(s.item)}</h3>${variantsHtml()}<div class="muted" id="unit">${fmt(p)} за штуку${cut ? ' при таком количестве' : ''}</div>
+    <div class="stepper">
+      <button data-act="qty" data-v="-1">−</button>
+      <input class="num" id="qty" value="${s.qty}" inputmode="numeric" data-in="qty">
+      <button data-act="qty" data-v="1">+</button>
+    </div>
+    <div class="quick">${(cut ? [10, 20, 50, 100] : [5, 10, 20, 50]).map(n => `<button class="chip sm" data-act="qtyset" data-v="${n}">${n}</button>`).join('')}</div>
+    ${cut ? `<div class="tiers" id="tiers">${tiersHtml()}</div>` : ''}
+    <button class="btn" data-act="tocart" id="tocart">${sheetButton()}</button>
+    ${S.cart.some(sameLine) ? '<button class="btn ghost" style="margin-top:8px" data-act="fromcart">Убрать из списка</button>' : ''}`);
+}
+function openCart() {
+  const pf = c => priceFor(c.item, c.qty, target(), c.variant);
+  const sum = S.cart.reduce((a, c) => a + c.qty * pf(c), 0);
+  openSheet(`<h3>Проверьте перед отправкой</h3>
+    <div class="muted" style="margin-top:4px">${dayLabel(S.date)}${S.order ? ' · ' + esc(S.order) : ''}${isAdmin() && S.forWho ? ' · ' + esc(S.forWho) : ''}</div>
+    <div class="list" style="margin:16px 0">${S.cart.map((c, i) => `<div class="entry">
+      <div class="q num">${c.qty}</div><div class="t"><b>${esc(titleOf(c.item, c.variant))}</b><span>${fmt(pf(c))} × ${c.qty}</span></div>
+      <div class="sum num">${fmt(pf(c) * c.qty)}</div>
+      <button class="del" data-act="cartdel" data-v="${i}">${I.x}</button></div>`).join('')}</div>
+    <div class="row between" style="margin:0 4px 16px"><b>Итого</b><b class="num" style="font-size:20px">${fmt(sum)}</b></div>
+    <button class="btn" data-act="send">Отправить</button>`);
+}
+
+/* ---------- Уведомления ---------- */
+let toastTimer;
+function toast(msg, err) {
+  document.querySelector('.toast')?.remove();
+  const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg;
+  document.body.appendChild(t); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2600);
+  if (navigator.vibrate) navigator.vibrate(err ? [30, 40, 30] : 15);
+}
+
+/* ================== ДЕЙСТВИЯ ================== */
+async function loadNames() {
+  try { const r = await api('staff'); S.login.names = r.staff; store.set('names', r.staff); }
+  catch { S.login.names = store.get('names', []); if (!S.login.names.length) toast('Нет связи с сервером', true); }
+  if (!S.login.names.some(n => n.name === S.login.name)) S.login.name = '';
+  if (!S.user) render();
+}
+
+async function tryLogin() {
+  const { name, pin } = S.login;
+  try {
+    const r = await api('init', { name, pin });
+    S.pin = pin; applyInit(r);
+    store.set('session', { name, pin }); store.set('lastName', name);
+    S.tab = homeTab();
+    S.login.pin = '';
+    render(); if (S.user.role === 'staff' || isAdmin()) loadEntries(); flushQueue(); if (canOrders()) loadBundle(true);
+  } catch (e) {
+    S.login.pin = ''; render();
+    $('#dots')?.classList.add('shake');
+    toast(e instanceof ApiError ? e.message : 'Нет связи с сервером', true);
+  }
+}
+
+async function restore() {
+  const sess = store.get('session'), cache = store.get('cache');
+  if (!sess) { render(); loadNames(); return; }
+  S.pin = sess.pin;
+  if (cache) { applyInit(cache, true); S.tab = homeTab(); render(); }
+  try {
+    const r = await api('init', { name: sess.name, pin: sess.pin });
+    applyInit(r);
+    if (!cache) S.tab = homeTab();
+    render(); if (S.user.role === 'staff' || isAdmin()) loadEntries(); flushQueue(); if (canOrders()) loadBundle(true);
+  } catch (e) {
+    if (e instanceof ApiError) { logout(); toast(e.message, true); }
+    else if (!cache) { render(); loadNames(); }
+    else { toast('Нет интернета — показаны сохранённые данные', true); S.entries = store.get(entriesKey(), null); render(); }
+  }
+}
+
+function applyInit(r, fromCache) {
+  Object.assign(S, { user: r.user, price: r.price || [], cut: r.cut || [], emb: r.emb || [], tiers: r.tiers || [10, 35, 60], staff: r.staff || [], orders: r.orders || [] });
+  if (!fromCache) store.set('cache', { user: r.user, price: S.price, cut: S.cut, emb: S.emb, tiers: S.tiers, staff: S.staff, orders: S.orders });
+}
+
+function logout() {
+  store.del('session'); store.del('cache');
+  Object.assign(S, { user: null, pin: null, entries: null, cart: [], menu: false, editPrice: null, editStaff: null, editCut: null, editEmb: null, filter: '', forWho: '', q: '', ob: null, sch: null, edit: null });
+  S.login.pin = ''; render(); loadNames();
+}
+
+let loadSeq = 0;
+const entriesKey = () => 'entries:' + (S.user?.name || '') + ':' + S.period.from;
+async function loadEntries() {
+  const seq = ++loadSeq, key = entriesKey();
+  S.entries = store.get(key, null); render();
+  try {
+    const r = await api('entries', { from: S.period.from, to: S.period.to });
+    if (seq !== loadSeq) return;
+    S.entries = r.entries; store.set(key, r.entries); render();
+  } catch (e) {
+    if (seq !== loadSeq) return;
+    if (!S.entries) S.entries = [];
+    render(); toast(e instanceof ApiError ? e.message : 'Нет интернета — показаны сохранённые данные', true);
+  }
+}
+
+let sending = false;
+async function sendCart() {
+  if (sending || !S.cart.length) return;
+  if (isAdmin() && !S.forWho) { closeSheet(); toast('Выберите, за кого вносите', true); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  const items = S.cart.map(c => ({ id: uid(), date: S.date, item: c.item, variant: c.variant || '', qty: c.qty, order: S.order.trim(), who: isAdmin() ? S.forWho : '' }));
+  sending = true;
+  try {
+    const r = await api('add', { items });
+    S.cart = []; closeSheet();
+    if (S.order.trim() && !S.orders.includes(S.order.trim())) S.orders.unshift(S.order.trim());
+    const sum = r.added.reduce((a, e) => a + e.sum, 0);
+    toast(`Записано: ${fmt(sum)} ✓`);
+    if (S.entries && r.added.length) {
+      const inP = r.added.filter(e => e.date >= S.period.from && e.date <= S.period.to);
+      S.entries = [...inP, ...S.entries];
+    }
+    render();
+  } catch (e) {
+    if (e instanceof ApiError) { toast(e.message, true); }
+    else {
+      S.queue.push(...items.map(x => ({ ...x, owner: S.user.name }))); store.set('queue', S.queue);
+      S.cart = []; closeSheet(); render();
+      toast('Нет интернета — сохранено, отправим позже');
+    }
+  } finally { sending = false; }
+}
+
+let flushing = false;
+const myQueue = () => S.queue.filter(x => x.owner === S.user?.name);
+async function flushQueue() {
+  if (flushing || !S.user || !myQueue().length) return;
+  flushing = true;
+  try {
+    const batch = myQueue().slice(0, 50).map(({ owner, ...x }) => x);
+    if (!batch.length) return;
+    await api('add', { items: batch });
+    const ids = new Set(batch.map(b => b.id));
+    S.queue = S.queue.filter(x => !ids.has(x.id)); store.set('queue', S.queue);
+    toast('Отложенные записи отправлены ✓');
+    loadEntries();
+  } catch (e) {
+    if (e instanceof ApiError) toast('Не удалось отправить отложенные: ' + e.message, true);
+  } finally { flushing = false; }
+}
+
+function askDelete(id) {
+  const e = S.entries.find(x => x.id === id);
+  if (!e) return;
+  openSheet(`<h3>Удалить запись?</h3>
+    <div class="muted" style="margin:6px 0 18px">${esc(e.item)} × ${e.qty}${isAdmin() ? ' · ' + esc(e.who) : ''} · ${dayLabel(e.date)} · ${fmt(e.sum)}</div>
+    <button class="btn" style="background:var(--danger)" data-act="del-yes" data-v="${esc(id)}">Удалить</button>
+    <button class="btn ghost" style="margin-top:8px" data-act="close">Отмена</button>`);
+}
+async function deleteEntry(id) {
+  closeSheet();
+  try { await api('delete', { id }); S.entries = S.entries.filter(x => x.id !== id); render(); toast('Удалено'); }
+  catch (err) { toast(err instanceof ApiError ? err.message : 'Нет связи', true); }
+}
+
+function downloadCsv() {
+  const rows = [['Дата', 'Сотрудник', 'Изделие', 'Кол-во', 'Цена', 'Сумма', 'Заказ']];
+  [...S.entries].sort((a, b) => a.date.localeCompare(b.date)).forEach(e => rows.push([e.date, e.who, e.item, e.qty, e.price, e.sum, e.order]));
+  const csv = '﻿' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `zarplata_${S.period.from}_${S.period.to}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ---------- События ---------- */
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-act]');
+  if (S.menu && (!el || el.dataset.act !== 'menu')) { S.menu = false; render(); if (!el) return; }
+  if (!el) return;
+  const act = el.dataset.act, v = el.dataset.v;
+  switch (act) {
+    case 'pick': S.login.name = v; S.login.pin = ''; render(); break;
+    case 'key':
+      if (v === 'back') S.login.pin = S.login.pin.slice(0, -1);
+      else if (S.login.pin.length < 4) S.login.pin += v;
+      render();
+      if (S.login.pin.length === 4) tryLogin();
+      break;
+    case 'menu': S.menu = !S.menu; render(); break;
+    case 'logout': logout(); break;
+    case 'reload': S.menu = false; restore(); break;
+    case 'demo-reset': Demo.reset(); S.menu = false; restore(); toast('Демо-данные сброшены'); break;
+    case 'tab':
+      if (S.tab === v) { window.scrollTo({ top: 0, behavior: 'smooth' }); break; }
+      S.tab = v; S.editPrice = null; S.editStaff = null; S.editCut = null; S.editEmb = null; S.edit = null; window.scrollTo(0, 0); render();
+      if ((v === 'orders' || v === 'load') && canOrders()) loadBundle(true);
+      if ((v === 'summary' || v === 'entries') && !S.entries) loadEntries();
+      break;
+    case 'period': S.period = shiftPeriod(S.period, +v); loadEntries(); break;
+    case 'date': S.date = v; render(); break;
+    case 'forwho': {
+      const next = S.forWho === v ? '' : v;
+      if (S.cart.length && next && S.forWho && sectionOf(next) !== sectionOf(S.forWho)) { S.cart = []; toast('Список очищен: у ' + next + ' другой прайс'); }
+      S.forWho = next; S.q = ''; render(); break;
+    }
+    case 'item': openItem(v); break;
+    case 'qty': sheetState.qty = Math.max(1, Math.min(1000, (sheetState.qty || 0) + +v)); drawItemSheet(); break;
+    case 'qtyset': sheetState.qty = +v; drawItemSheet(); break;
+    case 'tocart': {
+      if (sheetState.emb && !S.emb.some(p => p.name === sheetState.item && p.variant === sheetState.variant)) { toast('Такого варианта нет в прайсе', true); break; }
+      const i = S.cart.findIndex(sameLine);
+      if (i >= 0) S.cart[i].qty = sheetState.qty; else S.cart.push({ item: sheetState.item, variant: sheetState.variant || '', qty: sheetState.qty });
+      if (sheetState.emb) { const lv = store.get('lastVar', {}); lv[sheetState.item] = sheetState.variant; store.set('lastVar', lv); }
+      closeSheet(); render(); break;
+    }
+    case 'fromcart': S.cart = S.cart.filter(c => !sameLine(c)); closeSheet(); render(); break;
+    case 'var': sheetState.variant = v; drawItemSheet(); break;
+    case 'vara': case 'varb': {
+      const st = sheetState;
+      if (act === 'vara') st.a = v; else st.b = v;
+      const opts = st.vars.filter(x => x.split(' · ')[0] === st.a);
+      if (!opts.some(x => x.split(' · ').slice(1).join(' · ') === st.b)) st.b = (opts[0] || '').split(' · ').slice(1).join(' · ');
+      st.variant = st.a + ' · ' + st.b;
+      drawItemSheet(); break;
+    }
+    case 'cart': openCart(); break;
+    case 'cartdel': S.cart.splice(+v, 1); if (S.cart.length) openCart(); else closeSheet(); render(); break;
+    case 'send': sendCart(); break;
+    case 'close': closeSheet(); break;
+    case 'del': askDelete(v); break;
+    case 'del-yes': deleteEntry(v); break;
+    case 'unqueue': S.queue = S.queue.filter(x => x.id !== v); store.set('queue', S.queue); render(); break;
+    case 'filter': S.filter = v; render(); break;
+    case 'open-who': S.filter = v; S.tab = 'entries'; window.scrollTo(0, 0); render(); break;
+    case 'csv': downloadCsv(); break;
+    case 'ptoggle': S.editPrice[+v].active = S.editPrice[+v].active === false; render(); break;
+    case 'padd': S.editPrice.push({ name: '', price: 0, active: true }); render(); document.querySelectorAll('[data-in=pname]').forEach((x, i, a) => i === a.length - 1 && x.focus()); break;
+    case 'psave': {
+      const list = S.editPrice.filter(p => p.name.trim()).map(p => ({ name: p.name.trim(), price: Number(String(p.price).replace(/\s/g, '').replace(',', '.')) || 0, active: p.active !== false }));
+      try { const r = await api('savePrice', { price: list }); S.price = r.price; S.editPrice = null; render(); toast('Прайс сохранён ✓'); }
+      catch (e) { toast(e instanceof ApiError ? e.message : 'Нет связи', true); }
+      break;
+    }
+    case 'ptab': S.priceTab = v; render(); break;
+    case 'ctoggle': S.editCut[+v].active = S.editCut[+v].active === false; render(); break;
+    case 'cadd': S.editCut.push({ name: '', tiers: S.tiers.map(() => 0).concat([0]), active: true }); render(); document.querySelectorAll('[data-in=cname]').forEach((x, i, a) => i === a.length - 1 && x.focus()); break;
+    case 'csave': {
+      const num = x => Number(String(x).replace(/\s/g, '').replace(',', '.')) || 0;
+      const list = S.editCut.filter(p => p.name.trim()).map(p => ({ name: p.name.trim(), tiers: p.tiers.map(num), active: p.active !== false }));
+      try { const r = await api('saveCutPrice', { cut: list }); S.cut = r.cut; S.editCut = null; render(); toast('Прайс кроя сохранён ✓'); }
+      catch (e) { toast(e instanceof ApiError ? e.message : 'Нет связи', true); }
+      break;
+    }
+    case 'etoggle': S.editEmb[+v].active = S.editEmb[+v].active === false; render(); break;
+    case 'eadd': S.editEmb.push({ name: '', variant: '', price: 0, active: true }); render(); document.querySelectorAll('[data-in=ename]').forEach((x, i, a) => i === a.length - 1 && x.focus()); break;
+    case 'esave': {
+      const list = S.editEmb.filter(p => p.name.trim()).map(p => ({ name: p.name.trim(), variant: String(p.variant || '').trim(), price: Number(String(p.price).replace(/\s/g, '').replace(',', '.')) || 0, active: p.active !== false }));
+      try { const r = await api('saveEmbPrice', { emb: list }); S.emb = r.emb; S.editEmb = null; render(); toast('Прайс вышивки сохранён ✓'); }
+      catch (e) { toast(e instanceof ApiError ? e.message : 'Нет связи', true); }
+      break;
+    }
+    case 'stoggle': S.editStaff[+v].active = S.editStaff[+v].active === false; render(); break;
+    case 'sadd': S.editStaff.push({ name: '', pin: String(Math.floor(1000 + Math.random() * 9000)), role: 'staff', section: 'sew', active: true }); render(); document.querySelectorAll('[data-in=sname]').forEach((x, i, a) => i === a.length - 1 && x.focus()); break;
+    case 'ssave': {
+      const list = S.editStaff.filter(s => s.name.trim()).map(s => ({ ...s, name: s.name.trim(), pin: String(s.pin).trim() }));
+      try {
+        const r = await api('saveStaff', { staff: list }); S.staff = r.staff; S.editStaff = null;
+        const me = r.staff.find(s => s.name === S.user.name);
+        if (!me || !me.active || me.role !== 'admin') { toast('Ваш доступ изменён — войдите снова'); logout(); break; }
+        if (me.pin !== S.pin) { S.pin = me.pin; store.set('session', { name: me.name, pin: me.pin }); }
+        render(); toast('Команда сохранена ✓');
+      } catch (e) { toast(e instanceof ApiError ? e.message : 'Нет связи', true); }
+      break;
+    }
+  }
+});
+
+document.addEventListener('input', ev => {
+  const el = ev.target, k = el.dataset.in, i = +el.dataset.i;
+  if (!k) return;
+  if (k === 'q') { S.q = el.value; $('#grid').innerHTML = itemsGrid(); }
+  else if (k === 'order') S.order = el.value;
+  else if (k === 'date') { if (el.value) { S.date = el.value > today() ? today() : el.value; render(); } }
+  else if (k === 'qty') {
+    const n = parseInt(el.value.replace(/\D/g, ''), 10); sheetState.qty = Math.max(1, Math.min(1000, n || 1));
+    const b = $('#tocart'); if (b) b.innerHTML = sheetButton();
+    const t = $('#tiers'); if (t) t.innerHTML = tiersHtml();
+    const u = $('#unit'); if (u) u.textContent = `${fmt(priceFor(sheetState.item, sheetState.qty, target(), sheetState.variant))} за штуку${isCutFor(target()) ? ' при таком количестве' : ''}`;
+  }
+  else if (k === 'cname') S.editCut[i].name = el.value;
+  else if (k === 'ename') S.editEmb[i].name = el.value;
+  else if (k === 'evar') S.editEmb[i].variant = el.value;
+  else if (k === 'eprice') S.editEmb[i].price = el.value;
+  else if (k === 'ctier') S.editCut[i].tiers[+el.dataset.t] = el.value;
+  else if (k === 'pname') S.editPrice[i].name = el.value;
+  else if (k === 'pprice') S.editPrice[i].price = el.value;
+  else if (k === 'sname') S.editStaff[i].name = el.value;
+  else if (k === 'spin') S.editStaff[i].pin = el.value.replace(/\D/g, '').slice(0, 4);
+  else if (k === 'srole') setRole(i, el.value);
+});
+function setRole(i, v) { const s = S.editStaff[i]; if (v === 'admin' || v === 'manager' || v === 'production') s.role = v; else { s.role = 'staff'; s.section = v; } }
+document.addEventListener('change', ev => { if (ev.target.dataset.in === 'srole') setRole(+ev.target.dataset.i, ev.target.value); });
+document.addEventListener('focusin', ev => { if (ev.target.id === 'qty') ev.target.select(); });
+
+window.addEventListener('online', flushQueue);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.user) { flushQueue(); if (S.tab === 'orders' || S.tab === 'load') loadBundle(true); else if (!['price', 'team', 'order', 'more'].includes(S.tab) && (S.user.role === 'staff' || isAdmin())) loadEntries(); } });
+
+/*SCHED-START*/
+/* ================== РАСЧЁТ СРОКОВ И ЗАГРУЗКИ ==================
+   Мощность каждого участка по дням (минуты), очередь: приоритетные, потом по дате приёма.
+   Этапы заказа: крой → вышивка → пошив → упаковка; разработка дизайна и утверждение идут параллельно с закупом и кроем. */
+const Sched = (() => {
+  const STAGES = ['cut', 'emb', 'sew', 'pack'];
+  const STAGE_RU = { cut: 'Крой', emb: 'Вышивка', sew: 'Пошив', pack: 'Упаковка' };
+  const pad2 = n => String(n).padStart(2, '0');
+  const toIso = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const fromIso = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+  const num = (v, d) => (v === '' || v == null || isNaN(Number(v))) ? d : Number(v);
+  const DEF = { shiftHours: 8, netHours: 7, brak: 0.05, complexExtra: 0.15, reserveDays: 1, purchaseDays: 3, designDays: 1, approvalDays: 1,
+    embMinPer1000: 2.03, densContour: 67, densPartial: 90, densDense: 176, embClean: 10, embHoop: 5, colorChange: 2, smallHoopCm: 14,
+    printPerShift: 100, packers: 1 };
+  const PACK_FALLBACK = 60;
+
+  function params(raw) { const p = {}; for (const k in DEF) p[k] = num(raw && raw[k], DEF[k]); return p; }
+
+  function sizeCat(q) { return q <= 10 ? 'до 10' : q <= 30 ? '10–30' : q <= 50 ? '30–50' : q <= 100 ? '50–100' : 'больше 100'; }
+
+  // Вышивка: минуты на 1 изделие и на какой машине
+  function embPiece(e, P) {
+    if (String(e.kind || '').toLowerCase().startsWith('принт')) {
+      const per = P.shiftHours * 60 / (P.printPerShift || 100);
+      return { machine: 0, perPiece: per, eff: per, big: false, kind: 'print' };
+    }
+    const w = num(e.w, 0), h = num(e.h, 0), mx = Math.max(w, h);
+    const area = w > 0 && h > 0 ? w * h : mx * mx;
+    const dens = { 'Контур': P.densContour, 'Частичное': P.densPartial, 'Плотное': P.densDense }[e.density] || P.densPartial;
+    const machine = num(e.screenMin, 0) > 0 ? num(e.screenMin, 0)
+      : area * dens / 1000 * P.embMinPer1000 + Math.max(0, num(e.colors, 1) - 1) * P.colorChange;
+    const manual = P.embClean + P.embHoop;
+    const perPiece = machine + manual;
+    const big = mx > P.smallHoopCm || e.detail === 'Высокая';
+    // две машины параллельно: малые можно на обеих — время ≈ половина, но не меньше ручной работы
+    const eff = big ? perPiece : Math.max(perPiece / 2, manual);
+    return { machine, perPiece, eff, big, kind: 'emb', tooBig: w > 55 || h > 55 || (w > 36 && h > 36) };
+  }
+
+  function context(B, todayIso, horizon) {
+    const P = params(B.params);
+    const staff = (B.staff || []).filter(s => s.role === 'staff' || !s.role);
+    const bySec = sec => staff.filter(s => s.section === sec).map(s => s.name);
+    const sewers = bySec('sew'), cutters = bySec('cut'), embers = bySec('emb');
+    const norms = B.norms || [];
+    const teamPerDay = {}, cutPerShift = {}, personNorm = {};
+    norms.forEach(n => {
+      if (n.section === 'Пошив') { personNorm[n.who] = personNorm[n.who] || {}; personNorm[n.who][n.group] = n.perShift; }
+      if (n.section === 'Пошив' && (!sewers.length || sewers.includes(n.who))) teamPerDay[n.group] = (teamPerDay[n.group] || 0) + n.perShift;
+      if (n.section === 'Крой') cutPerShift[n.group] = (cutPerShift[n.group] || 0) + n.perShift;
+    });
+    const groups = [...new Set(norms.map(n => n.group))];
+    const holidays = new Set(), events = [];
+    (B.calendar || []).forEach(c => {
+      const from = fromIso(c.from), to = fromIso(c.to || c.from);
+      for (let d = new Date(from); d <= to; d.setDate(d.getDate() + 1)) {
+        const iso = toIso(d);
+        if (c.type === 'Праздник' || c.who === 'Все') holidays.add(iso); else events.push({ iso, who: c.who, type: c.type });
+      }
+    });
+    const days = [];
+    for (let d = fromIso(todayIso); days.length < horizon; d.setDate(d.getDate() + 1)) {
+      const w = d.getDay(), iso = toIso(d);
+      if (w !== 0 && w !== 6 && !holidays.has(iso)) days.push(iso);
+    }
+    const nSew = Math.max(1, sewers.length), nCut = Math.max(1, cutters.length), nEmb = Math.max(1, embers.length);
+    const shift = P.shiftHours * 60;
+    const cap = { cut: [], emb: [], sew: [], pack: [] };
+    days.forEach(iso => {
+      const ev = events.filter(e => e.iso === iso);
+      const absent = name => ev.some(e => e.who === name);
+      const cutN = cutters.length ? cutters.filter(n => !absent(n)).length : nCut;
+      let embF = embers.length ? embers.filter(n => !absent(n)).length / nEmb : 1;
+      if (ev.some(e => /вышивальн/i.test(e.who))) embF *= 0.5;
+      let sewN = sewers.length ? sewers.filter(n => !absent(n)).length : nSew;
+      sewN -= ev.filter(e => /швейн/i.test(e.who)).length;
+      const packF = ev.some(e => /упаков/i.test(e.who)) ? 0 : 1;
+      cap.cut.push(Math.max(0, cutN) * shift);
+      cap.emb.push(nEmb * P.netHours * 60 * embF);
+      cap.sew.push(Math.max(0, sewN) * shift);
+      cap.pack.push(P.packers * shift * packF);
+    });
+    return { P, days, cap, teamPerDay, cutPerShift, personNorm, sewers, nSew, shift, groups, pack: B.pack || [], done: B.done || {} };
+  }
+
+  // Работа по заказу в минутах (полная и оставшаяся)
+  function orderWork(o, positions, embs, C) {
+    const P = C.P, warn = [];
+    const qtyByPos = {};
+    let totalQty = 0;
+    const full = { cut: 0, emb: 0, sew: 0, pack: 0 }, posSew = [];
+    positions.forEach((p, i) => {
+      const q = num(p.qty, 0); totalQty += q; qtyByPos[p.pos || i + 1] = q;
+      const cutN = C.cutPerShift[p.group], team = C.teamPerDay[p.group];
+      if (!cutN) warn.push(`Нет нормы кроя: ${p.group || 'группа не выбрана'}`);
+      if (!team) warn.push(`Нет нормы пошива: ${p.group || 'группа не выбрана'}`);
+      full.cut += q * C.shift / (cutN || 30);
+      const own = p.assignee && C.personNorm[p.assignee] ? C.personNorm[p.assignee][p.group] : 0;
+      if (p.assignee && !own) warn.push(`${p.assignee} не шьёт: ${p.group}`);
+      const m = own ? q * C.shift / own : q / (team || 10) * C.nSew * C.shift;
+      full.sew += m; posSew.push({ who: p.assignee || '', min: m });
+    });
+    let embPieces = 0, needDesign = false, bigOnly = false, tooBig = false;
+    embs.forEach(e => {
+      const q = qtyByPos[e.pos] || 0, r = embPiece(e, P);
+      full.emb += q * r.eff; embPieces += q;
+      if (e.newDesign && r.kind === 'emb') needDesign = true;
+      if (r.big) bigOnly = true;
+      if (r.tooBig) tooBig = true;
+    });
+    if (tooBig) warn.push('Вышивка больше пялец 55×36');
+    const packRow = C.pack.find(x => x.size === sizeCat(totalQty) && x.type === (o.packType || 'Разные размеры и модели'));
+    full.pack = totalQty ? (packRow ? packRow.min : PACK_FALLBACK) : 0;
+    const mult = (1 + P.brak) * (o.complex ? 1 + P.complexExtra : 1);
+    STAGES.forEach(s => { full[s] *= mult; });
+    // что уже сделано: этап, отмеченный вручную, и записи девочек
+    const doneQty = C.done[String(o.name || '').trim().toLowerCase()] || {};
+    const fracEntries = {
+      cut: totalQty ? Math.min(1, (doneQty.cut || 0) / totalQty) : 0,
+      emb: embPieces ? Math.min(1, (doneQty.emb || 0) / embPieces) : 0,
+      sew: totalQty ? Math.min(1, (doneQty.sew || 0) / totalQty) : 0,
+      pack: 0,
+    };
+    const si = o.status === 'work' ? Math.max(0, STAGES.indexOf(o.stage || 'cut')) : 0;
+    const rem = {}, doneFrac = {};
+    STAGES.forEach((s, i) => {
+      let manual = 0;
+      if (o.status === 'work') manual = i < si ? 1 : i === si ? Math.min(1, num(o.stagePct, 0) / 100) : 0;
+      if (o.status === 'done') manual = 1;
+      const f = Math.max(manual, fracEntries[s]);
+      doneFrac[s] = full[s] > 0 ? f : null;
+      rem[s] = full[s] * (1 - f);
+    });
+    const designPending = needDesign && o.status !== 'done' && !(o.status === 'work' && si > 1);
+    const sewLeft = full.sew > 0 ? rem.sew / full.sew : 0;
+    const people = posSew.map(x => ({ who: x.who, min: x.min * mult * sewLeft }));
+    return { full, rem, doneFrac, totalQty, embPieces, needDesign: designPending, bigOnly, people, warn: [...new Set(warn)] };
+  }
+
+  function alloc(cap, used, d0, minutes) {
+    let d = Math.max(0, d0);
+    if (minutes <= 0.01) return { start: d, end: d, overflow: false };
+    let start = -1;
+    while (minutes > 0.01 && d < cap.length) {
+      const take = Math.min(cap[d], minutes);
+      if (take > 0) { if (start < 0) start = d; cap[d] -= take; used[d] += take; minutes -= take; }
+      if (minutes > 0.01) d++;
+    }
+    return { start: start < 0 ? d : start, end: Math.min(d, cap.length - 1), overflow: minutes > 0.01 };
+  }
+
+  function addWork(C, idx, n) { return Math.min(C.days.length - 1, idx + n); }
+  function dayIndex(C, iso) {
+    if (!iso) return 0;
+    const i = C.days.findIndex(d => d >= iso);
+    return i < 0 ? C.days.length - 1 : i;
+  }
+
+  function plan(o, W, C, cap, used) {
+    const P = C.P;
+    let e0 = 0;
+    if (o.status === 'wait_fabric') e0 = o.fabricDate ? dayIndex(C, o.fabricDate) : addWork(C, 0, P.purchaseDays);
+    if (o.status === 'wait_client' || o.status === 'new') e0 = addWork(C, 0, P.purchaseDays);
+    const designReady = W.needDesign ? addWork(C, 0, P.designDays + P.approvalDays) : 0;
+    const st = {};
+    let d = e0, overflow = false;
+    STAGES.forEach(s => {
+      if (s === 'emb') d = Math.max(d, W.rem.emb > 0 ? designReady : 0);
+      const r = alloc(cap[s], used[s], d, W.rem[s]);
+      if (W.full[s] > 0) st[s] = { start: C.days[r.start], end: C.days[r.end], remMin: W.rem[s], fullMin: W.full[s], done: W.doneFrac[s] };
+      overflow = overflow || r.overflow;
+      d = r.end;
+    });
+    const etaIdx = addWork(C, d, P.reserveDays);
+    return { eta: overflow ? null : C.days[etaIdx], stages: st, overflow, start: C.days[e0] };
+  }
+
+  function workdaysBetween(C, a, b) { // b позже a → сколько рабочих дней опоздания
+    if (!a || !b || b <= a) return 0;
+    return C.days.filter(d => d > a && d <= b).length || 1;
+  }
+
+  /* B — данные (orders, positions, embs, norms, pack, params, calendar, done, staff).
+     draft — заказ, который сейчас редактируется (подставляется вместо сохранённого или добавляется). */
+  function run(B, todayIso, draft) {
+    const C = context(B, todayIso, 260);
+    const cap = {}, used = {};
+    STAGES.forEach(s => { cap[s] = C.cap[s].slice(); used[s] = C.cap[s].map(() => 0); });
+    let orders = (B.orders || []).slice();
+    let positions = B.positions || [], embs = B.embs || [];
+    if (draft) {
+      orders = orders.filter(o => o.id !== draft.order.id);
+      orders.push(Object.assign({ id: '__draft' }, draft.order, { id: draft.order.id || '__draft' }));
+      const did = draft.order.id || '__draft';
+      positions = positions.filter(p => p.orderId !== did).concat(draft.positions.map((p, i) => Object.assign({}, p, { orderId: did, pos: i + 1 })));
+      embs = embs.filter(e => e.orderId !== did).concat(draft.embs.map(e => Object.assign({}, e, { orderId: did })));
+    }
+    const posOf = id => positions.filter(p => p.orderId === id);
+    const embOf = id => embs.filter(e => e.orderId === id);
+    const active = orders.filter(o => o.status !== 'done');
+    const isHypo = o => o.status === 'wait_client' || o.status === 'new';
+    const committed = active.filter(o => !isHypo(o));
+    const hypo = active.filter(isHypo);
+    const order = (a, b) => (b.priority ? 1 : 0) - (a.priority ? 1 : 0) || String(a.accepted).localeCompare(String(b.accepted)) || String(a.created || '').localeCompare(String(b.created || ''));
+    committed.sort(order); hypo.sort(order);
+    const res = {}, queue = [];
+    const finish = (o, W, p) => {
+      const late = o.due && p.eta && p.eta > o.due ? workdaysBetween(C, o.due, p.eta) : 0;
+      res[o.id] = Object.assign({ work: W, late, hypothetical: isHypo(o) }, p);
+    };
+    committed.forEach(o => {
+      const W = orderWork(o, posOf(o.id), embOf(o.id), C);
+      const p = plan(o, W, C, cap, used);
+      finish(o, W, p); queue.push(o.id);
+    });
+    // «Ждём клиента» — не занимают мощность: срок, если клиент согласует сегодня
+    hypo.forEach(o => {
+      const W = orderWork(o, posOf(o.id), embOf(o.id), C);
+      const c2 = {}, u2 = {};
+      STAGES.forEach(s => { c2[s] = cap[s].slice(); u2[s] = used[s].map(() => 0); });
+      finish(o, W, plan(o, W, C, c2, u2));
+    });
+    orders.filter(o => o.status === 'done').forEach(o => { res[o.id] = { eta: o.doneAt || o.eta, done: true, work: orderWork(o, posOf(o.id), embOf(o.id), C), stages: {} }; });
+    // загрузка
+    const load = {};
+    STAGES.forEach(s => {
+      let lastBusy = -1;
+      const rows = C.days.map((d, i) => { if (used[s][i] > 0.5) lastBusy = i; return { date: d, cap: C.cap[s][i], used: used[s][i] }; });
+      const remMin = used[s].reduce((a, b) => a + b, 0);
+      load[s] = { days: rows, remHours: remMin / 60, busyUntil: lastBusy >= 0 ? C.days[lastBusy] : null,
+        orders: committed.filter(o => res[o.id].work.rem[s] > 0.5).length };
+    });
+    const people = {};
+    C.sewers.forEach(n => { people[n] = { min: 0, orders: 0 }; });
+    people[''] = { min: 0, orders: 0 };
+    committed.forEach(o => {
+      const seen = new Set();
+      res[o.id].work.people.forEach(x => { if (x.min < 1) return; const k = x.who in people ? x.who : ''; people[k].min += x.min; if (!seen.has(k)) { seen.add(k); people[k].orders++; } });
+    });
+    return { byId: res, queue, load, people, days: C.days, groups: C.groups, sewers: C.sewers, personNorm: C.personNorm, P: C.P, embPiece: e => embPiece(e, C.P) };
+  }
+
+  return { run, STAGES, STAGE_RU, embPiece, params, sizeCat };
+})();
+/*SCHED-END*/
+
+/* ================== ЗАКАЗЫ: ЭКРАНЫ ================== */
+const ST_RU = { new: 'Новый', wait_client: 'Ждём клиента', wait_fabric: 'Ждём ткань', work: 'В работе', done: 'Сдан' };
+const STG = Sched.STAGES, STG_RU = Sched.STAGE_RU;
+const PACK_TYPES = ['Одинаковые изделия', 'Разные размеры и модели', 'Инд. комплект'];
+const PLACES = ['Грудь', 'Спина', 'Рукав', 'Другое'];
+const DENS = ['Контур', 'Частичное', 'Плотное'];
+const DETAIL = ['Низкая', 'Средняя', 'Высокая'];
+const canOrders = () => S.user && ['admin', 'manager', 'production'].includes(S.user.role);
+const isManager = () => S.user?.role === 'manager';
+const isProd = () => S.user?.role === 'admin' || S.user?.role === 'production';
+const fmtD = iso => { if (!iso) return '—'; const d = parse(iso); return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`; };
+const fmtDW = iso => { if (!iso) return '—'; const d = parse(iso); return `${WD[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+const hrs = m => { const h = m / 60; return h < 10 ? h.toFixed(1).replace('.', ',') : String(Math.round(h)); };
+
+async function loadBundle(quiet) {
+  if (!S.ob) S.ob = store.get('ob:' + S.user.name, null);
+  if (S.ob) { S.sch = Sched.run(S.ob, today()); }
+  if (!quiet) render();
+  try {
+    const r = await api('ordersBundle');
+    S.ob = r; store.set('ob:' + S.user.name, r);
+    S.sch = Sched.run(r, today());
+    render();
+  } catch (e) { toast(e instanceof ApiError ? e.message : 'Нет интернета — показаны сохранённые данные', true); if (!S.ob) { S.ob = { orders: [], positions: [], embs: [], norms: [], pack: [], params: {}, calendar: [], done: {}, staff: [], history: [] }; S.sch = Sched.run(S.ob, today()); render(); } }
+}
+
+function stageText(o) {
+  if (o.status !== 'work') return ST_RU[o.status];
+  return `${STG_RU[o.stage] || 'Крой'}${o.stagePct ? ' · ' + o.stagePct + '%' : ''}`;
+}
+
+function stageBar(r) {
+  if (!r || !r.work) return '';
+  return `<div class="stbar">${STG.filter(s => r.work.full[s] > 0).map(s => {
+    const f = r.work.doneFrac[s] || 0;
+    return `<span title="${STG_RU[s]}"><i style="width:${Math.round(f * 100)}%"></i><em>${STG_RU[s][0]}</em></span>`;
+  }).join('')}</div>`;
+}
+
+function viewOrders() {
+  if (!S.ob) return '<div class="spinner"></div>';
+  const R = S.sch.byId, f = S.ofilter || 'active', q = (S.oq || '').trim().toLowerCase();
+  const all = S.ob.orders;
+  const count = k => all.filter(o => k === 'active' ? o.status !== 'done' : o.status === k).length;
+  let list = all.filter(o => (f === 'active' ? o.status !== 'done' : o.status === f) && (!q || o.name.toLowerCase().includes(q)));
+  list.sort((a, b) => f === 'done' ? String(b.doneAt).localeCompare(String(a.doneAt))
+    : String(R[a.id]?.eta || '9999').localeCompare(String(R[b.id]?.eta || '9999')));
+  const qty = id => S.ob.positions.filter(p => p.orderId === id).reduce((a, p) => a + p.qty, 0);
+  const lateN = all.filter(o => o.status !== 'done' && R[o.id]?.late).length;
+  return `
+    <div class="row gap8" style="margin-top:4px">
+      <div class="search" style="flex:1">${I.search}<input placeholder="Поиск заказа" value="${esc(S.oq || '')}" data-in="oq"></div>
+      <button class="btn sm" data-act="o-new">+ Заказ</button>
+    </div>
+    <div class="chips" style="margin-top:12px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">
+      ${[['active', 'Активные'], ['new', 'Новые'], ['wait_client', 'Ждём клиента'], ['wait_fabric', 'Ждём ткань'], ['work', 'В работе'], ['done', 'Сданы']].map(([k, l]) =>
+        `<button class="chip sm ${f === k ? 'on' : ''}" data-act="o-filter" data-v="${k}" style="white-space:nowrap">${l} <span class="cnt">${count(k)}</span></button>`).join('')}
+    </div>
+    ${lateN && f !== 'done' ? `<div class="alert">⚠ Не успеваем к сроку клиента: ${lateN} ${plural(lateN, 'заказ', 'заказа', 'заказов')}</div>` : ''}
+    <div class="olist">${list.map(o => {
+      const r = R[o.id] || {};
+      const etaTxt = o.status === 'done' ? `сдан ${fmtD(o.doneAt)}` : r.eta ? (r.hypothetical ? `≈ ${fmtD(r.eta)}` : `к ${fmtD(r.eta)}`) : 'нет мощности';
+      return `<button class="ocard" data-act="o-open" data-v="${esc(o.id)}">
+        <div class="row between"><b class="oname">${o.priority ? '⚡ ' : ''}${esc(o.name)}</b><span class="st st-${o.status}">${esc(stageText(o))}</span></div>
+        <div class="osub">принят ${fmtD(o.accepted)} · ${qty(o.id)} шт${o.due ? ` · срок ${fmtD(o.due)}` : ''}</div>
+        <div class="row between" style="margin-top:8px;align-items:flex-end">
+          ${o.status === 'done' ? '<span></span>' : stageBar(r)}
+          <div class="oeta ${r.late ? 'late' : ''}"><b>${etaTxt}</b>${r.late ? `<span>опоздание ${r.late} раб. дн.</span>` : r.hypothetical && o.status !== 'done' ? `<span>${o.status === 'new' ? 'если запустить сегодня' : 'если согласуют сегодня'}</span>` : ''}</div>
+        </div>
+      </button>`;
+    }).join('')}</div>
+    ${list.length ? '' : `<div class="empty"><div class="e">📋</div>${all.length ? 'Ничего не найдено' : 'Заказов пока нет. Нажмите «+ Заказ» — внесите и текущие заказы, которые уже в работе.'}</div>`}`;
+}
+
+/* ---------- Редактор заказа ---------- */
+function newDraft() {
+  return { order: { id: '', name: '', accepted: today(), due: '', priority: false, complex: false, status: 'new', stage: 'cut', stagePct: 0, fabricDate: '', packType: 'Разные размеры и модели', comment: '' },
+    positions: [{ group: '', model: '', fabric: '', color: '', qty: '', sizes: '', comment: '' }], embs: [] };
+}
+function openOrder(id) {
+  if (!id) { S.edit = newDraft(); }
+  else {
+    const o = S.ob.orders.find(x => x.id === id); if (!o) return;
+    S.edit = { order: JSON.parse(JSON.stringify(o)),
+      positions: S.ob.positions.filter(p => p.orderId === id).sort((a, b) => a.pos - b.pos).map(p => ({ ...p })),
+      embs: S.ob.embs.filter(e => e.orderId === id).map(e => ({ ...e })) };
+    if (!S.edit.positions.length) S.edit.positions = newDraft().positions;
+  }
+  S.edit.etaBefore = id ? (S.sch.byId[id]?.eta || '') : '';
+  S.tab = 'order'; window.scrollTo(0, 0); render();
+}
+
+function draftRun() {
+  const d = S.edit;
+  const draft = { order: { ...d.order, created: d.order.created || new Date().toISOString() },
+    positions: d.positions.map(p => ({ ...p, qty: Number(p.qty) || 0 })), embs: d.embs.map(e => ({ ...e, pos: Number(e.pos) || 1 })) };
+  const R = Sched.run(S.ob, today(), draft);
+  return R.byId[d.order.id || '__draft'];
+}
+
+function forecastHtml() {
+  const d = S.edit, o = d.order, r = draftRun();
+  if (!r) return '';
+  if (o.status === 'done') return `<div class="fc ok"><div class="k">Заказ сдан</div><div class="v num">${fmtDW(o.doneAt || today())}</div></div>`;
+  const W = r.work, qty = W.totalQty;
+  const lines = STG.filter(s => W.full[s] > 0).map(s => {
+    const st = r.stages[s] || {}, f = W.doneFrac[s] || 0;
+    return `<div class="fcl"><span>${STG_RU[s]}</span><span class="num">${hrs(W.rem[s])} ч${f > 0 ? ` <em>из ${hrs(W.full[s])}</em>` : ''}</span><span>${W.rem[s] > 0.5 ? `${fmtD(st.start)}${st.end !== st.start ? '–' + fmtD(st.end) : ''}` : 'готово'}</span></div>`;
+  }).join('');
+  let head, cls = '';
+  if (!qty) head = '<div class="k">Срок готовности</div><div class="v">добавьте модели</div>';
+  else if (!r.eta) { head = '<div class="k">Срок готовности</div><div class="v">мощности не хватает на год вперёд</div>'; cls = 'bad'; }
+  else {
+    const pre = o.status === 'new' ? 'Если запустить сегодня — готово' : o.status === 'wait_client' ? 'Если клиент согласует сегодня — готово' : o.status === 'wait_fabric' ? 'Когда придёт ткань — готово' : 'Будет готово';
+    head = `<div class="k">${pre}</div><div class="v num">${fmtDW(r.eta)}</div>`;
+    if (o.due) {
+      if (r.late) { cls = 'bad'; head += `<div class="s">Срок клиента ${fmtD(o.due)} — <b>не успеваем на ${r.late} раб. ${plural(r.late, 'день', 'дня', 'дней')}</b></div>`; }
+      else { cls = 'ok'; head += `<div class="s">Срок клиента ${fmtD(o.due)} — успеваем</div>`; }
+    }
+    if (d.etaBefore && d.order.id && d.etaBefore !== r.eta) head += `<div class="s">Было: ${fmtD(d.etaBefore)}</div>`;
+  }
+  const notes = [];
+  if (W.needDesign) notes.push('Новый дизайн: типография + утверждение клиентом — вышивка не раньше чем через ' + (S.sch.P.designDays + S.sch.P.approvalDays) + ' раб. дн.');
+  if (W.bigOnly) notes.push('Есть вышивка только для большой машины');
+  if (o.status === 'wait_fabric' && !o.fabricDate) notes.push(`Дата ткани не указана — считаю закуп ${S.sch.P.purchaseDays} раб. дн.`);
+  if (o.priority) notes.push('Приоритетный — встаёт в начало очереди и сдвигает другие заказы');
+  W.warn.forEach(w => notes.push('⚠ ' + w));
+  return `<div class="fc ${cls}">${head}${qty ? `<div class="fcls">${lines}</div>` : ''}${notes.length ? `<div class="fcn">${notes.map(esc).join('<br>')}</div>` : ''}</div>`;
+}
+
+function refreshForecast() {
+  const el = $('#fc'); if (el) el.innerHTML = forecastHtml();
+  S.edit.embs.forEach((e, i) => { const x = $('#est' + i); if (x) x.innerHTML = embEstimate(e); });
+}
+
+function embEstimate(e) {
+  const pos = S.edit.positions[(Number(e.pos) || 1) - 1];
+  const q = Number(pos?.qty) || 0;
+  const r = Sched.embPiece(e, S.sch.P);
+  if (r.kind === 'print') return `≈ ${Math.round(r.perPiece)} мин/шт · ${q} шт = ${hrs(r.eff * q)} ч`;
+  if (!(Number(e.w) > 0 || Number(e.h) > 0) && !(Number(e.screenMin) > 0)) return 'Укажите размер — посчитаю время';
+  return `${Number(e.screenMin) > 0 ? 'С экрана' : '≈'} ${Math.round(r.machine)} мин машины + ${S.sch.P.embClean + S.sch.P.embHoop} ручной · ${r.tooBig ? '<b class="red">больше пялец 55×36</b>' : r.big ? 'только большая машина' : 'любая машина'} · ${q} шт ≈ ${hrs(r.eff * q)} ч`;
+}
+
+const fld = (label, inner, wide) => `<label class="fld ${wide ? 'wide' : ''}"><span>${label}</span>${inner}</label>`;
+const chipRow = (list, cur, act, i, extra = '') => `<div class="chips">${list.map(v => `<button class="chip sm ${String(cur) === String(v) ? 'on' : ''}" data-act="${act}" data-v="${esc(v)}" ${i != null ? `data-i="${i}"` : ''}>${esc(v)}${extra}</button>`).join('')}</div>`;
+
+function viewOrderEdit() {
+  const d = S.edit; if (!d) return '';
+  const o = d.order, groups = S.sch.groups;
+  const hist = o.id ? (S.ob.history || []).filter(h => h.orderId === o.id).slice().reverse() : [];
+  const saved = o.id ? S.ob.orders.find(x => x.id === o.id) : null;
+  const ro = !isProd() && saved && saved.status !== 'new';
+  return `
+    <div class="row between" style="margin:2px 0 10px">
+      <button class="btn sm ghost" data-act="o-back">${I.left} Заказы</button>
+      ${o.id && isProd() ? '<button class="btn sm ghost" data-act="o-del" style="color:var(--danger)">Удалить</button>' : ''}
+    </div>
+    <div id="fc">${forecastHtml()}</div>
+    ${ro ? '<div class="alert" style="background:var(--soft);color:var(--ink)">Заказ уже у Фаризы Проджект — здесь только просмотр. Изменения передайте ей.</div>' : ''}
+    ${!isProd() && !ro ? '<div class="alert ok">Внесите данные заказа. Статусы, ткань и запуск в работу ведёт управляющий производством.</div>' : ''}
+    <fieldset class="fs" ${ro ? 'disabled' : ''}>
+
+    <div class="label sec">Заказ</div>
+    <div class="card form">
+      ${fld('Клиент / название заказа', `<input value="${esc(o.name)}" data-of="order.name" placeholder="Например: 323 Cafe">`, true)}
+      ${fld('Принят', `<input type="date" value="${esc(o.accepted)}" data-of="order.accepted">`)}
+      ${fld('Срок клиента', `<input type="date" value="${esc(o.due)}" data-of="order.due">`)}
+      ${fld('Упаковка', `<select data-of="order.packType">${PACK_TYPES.map(t => `<option ${o.packType === t ? 'selected' : ''}>${t}</option>`).join('')}</select>`, true)}
+      <div class="wide chips">
+        <button class="chip sm ${o.priority ? 'on' : ''}" data-act="o-flag" data-v="priority">⚡ Приоритетный</button>
+        <button class="chip sm ${o.complex ? 'on' : ''}" data-act="o-flag" data-v="complex">Сложный +${Math.round(S.sch.P.complexExtra * 100)}%</button>
+      </div>
+      ${fld('Комментарий', `<input value="${esc(o.comment)}" data-of="order.comment" placeholder="Например: клиент согласует цвет до пятницы">`, true)}
+    </div>
+
+    ${isProd() ? `<div class="label sec">Статус</div>
+    <div class="card form">
+      <div class="wide">${chipRow(['new', 'wait_client', 'wait_fabric', 'work', 'done'].map(k => ST_RU[k]), ST_RU[o.status], 'o-status')}</div>
+      ${o.status === 'new' ? '<p class="help wide">Только что внесён продажами — проверьте и переведите дальше.</p>' : ''}
+      ${o.status === 'wait_client' ? '<p class="help wide">Согласование ткани, цвета, вышивки. Мощность цеха не занимает.</p>' : ''}
+      ${o.status === 'wait_fabric' ? fld('Ткань будет', `<input type="date" value="${esc(o.fabricDate)}" data-of="order.fabricDate">`, true) : ''}
+      ${o.status === 'work' ? `<div class="wide"><div class="mini">Этап сейчас</div>${chipRow(STG.map(s => STG_RU[s]), STG_RU[o.stage || 'cut'], 'o-stage')}
+        <div class="mini" style="margin-top:10px">Сделано на этом этапе</div>${chipRow(['0%', '25%', '50%', '75%'], (o.stagePct || 0) + '%', 'o-pct')}
+        <p class="help">Для заказов, которые уже в цеху. Дальше прогресс считается сам по записям девочек (заказ выбирается при внесении работы).</p></div>` : ''}
+      ${o.status === 'done' ? fld('Сдан', `<input type="date" value="${esc(o.doneAt || today())}" data-of="order.doneAt">`, true) : ''}
+    </div>` : `<div class="label sec">Статус</div><div class="card"><span class="st st-${o.status}">${esc(stageText(o))}</span></div>`}
+
+    <div class="label sec">Модели <span class="cnt">${d.positions.reduce((a, p) => a + (Number(p.qty) || 0), 0)} шт</span></div>
+    ${d.positions.map((p, i) => `<div class="card form pos">
+      <div class="wide row between"><b>Поз. ${i + 1}</b>${d.positions.length > 1 ? `<button class="del" data-act="o-pdel" data-v="${i}">${I.x}</button>` : ''}</div>
+      ${fld('Группа (для норм)', `<select data-of="pos.${i}.group"><option value="">— выберите —</option>${groups.map(g => `<option ${p.group === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>`, true)}
+      ${fld('Модель', `<input value="${esc(p.model)}" data-of="pos.${i}.model" placeholder="Китель Фулл Лонг">`)}
+      ${fld('Кол-во', `<input value="${esc(p.qty)}" data-of="pos.${i}.qty" inputmode="numeric" placeholder="0">`)}
+      ${fld('Ткань', `<input value="${esc(p.fabric)}" data-of="pos.${i}.fabric">`)}
+      ${fld('Цвет', `<input value="${esc(p.color)}" data-of="pos.${i}.color">`)}
+      ${fld('Размеры / рост / имена', `<textarea rows="2" data-of="pos.${i}.sizes">${esc(p.sizes)}</textarea>`, true)}
+    </div>`).join('')}
+    <button class="btn ghost" data-act="o-padd">+ Модель</button>
+
+    <div class="label sec">Вышивка и принт</div>
+    ${d.embs.map((e, i) => `<div class="card form pos">
+      <div class="wide row between"><b>${esc(e.kind || 'Вышивка')} ${i + 1}</b><button class="del" data-act="o-edel" data-v="${i}">${I.x}</button></div>
+      ${fld('На какой модели', `<select data-of="emb.${i}.pos">${d.positions.map((p, j) => `<option value="${j + 1}" ${Number(e.pos) === j + 1 ? 'selected' : ''}>Поз. ${j + 1} · ${esc(p.model || p.group || '')} · ${esc(p.qty || 0)} шт</option>`).join('')}</select>`, true)}
+      <div class="wide">${chipRow(['Вышивка', 'Принт'], e.kind || 'Вышивка', 'o-ekind', i)}</div>
+      <div class="wide"><div class="mini">Место</div>${chipRow(PLACES, e.place, 'o-eplace', i)}</div>
+      ${e.kind === 'Принт' ? '' : `
+      ${fld('Ширина, см', `<input value="${esc(e.w || '')}" data-of="emb.${i}.w" inputmode="decimal" placeholder="10">`)}
+      ${fld('Высота, см', `<input value="${esc(e.h || '')}" data-of="emb.${i}.h" inputmode="decimal" placeholder="если известна">`)}
+      <div class="wide"><div class="mini">Цветов</div>${chipRow([1, 2, 3, 4, 5], e.colors || 1, 'o-ecol', i)}</div>
+      <div class="wide"><div class="mini">Плотность</div>${chipRow(DENS, e.density || 'Частичное', 'o-edens', i)}</div>
+      <div class="wide"><div class="mini">Детализация</div>${chipRow(DETAIL, e.detail || 'Средняя', 'o-edet', i)}</div>
+      <div class="wide chips"><button class="chip sm ${e.newDesign ? 'on' : ''}" data-act="o-enew" data-i="${i}">Новый дизайн — нужна разработка и утверждение</button></div>
+      ${fld('Время с экрана машины, мин', `<input value="${esc(e.screenMin || '')}" data-of="emb.${i}.screenMin" inputmode="numeric" placeholder="когда файл готов">`, true)}`}
+      <div class="wide est" id="est${i}">${embEstimate(e)}</div>
+    </div>`).join('')}
+    <button class="btn ghost" data-act="o-eadd">+ Вышивка / принт</button>
+
+    ${hist.length ? `<div class="label sec">История</div><div class="card">${hist.map(h => `<div class="hrow"><span class="muted">${esc(h.date.slice(8, 10) + '.' + h.date.slice(5, 7))}</span>
+      <span><b>${esc(h.what)}</b>${h.from || h.to ? `: ${esc(h.from)} → ${esc(h.to)}` : ''}${h.etaAfter ? `<br><span class="muted">расчёт ${h.etaBefore ? fmtD(h.etaBefore) + ' → ' : ''}${fmtD(h.etaAfter)} · ${esc(h.by)}</span>` : ''}</span></div>`).join('')}</div>` : ''}
+    </fieldset>
+    <div style="height:84px"></div>
+    ${ro ? '' : `<div class="savebar"><div class="in">
+      ${o.id && o.status !== 'done' && isProd() ? '<button class="btn ghost" data-act="o-donebtn" style="flex:1">Сдан ✓</button>' : ''}
+      <button class="btn" data-act="o-save" style="flex:2">${o.id ? 'Сохранить' : 'Внести заказ'}</button>
+    </div></div>`}`;
+}
+
+let savingOrder = false;
+async function saveOrderNow() {
+  if (savingOrder) return;
+  const d = S.edit;
+  if (!d.order.name.trim()) { toast('Укажите название заказа', true); return; }
+  if (d.positions.some(p => !p.group)) { toast('Выберите группу у каждой модели', true); return; }
+  if (d.positions.some(p => !(Number(p.qty) > 0))) { toast('Укажите количество у каждой модели', true); return; }
+  const r = draftRun();
+  savingOrder = true;
+  try {
+    const res = await api('saveOrder', { order: { ...d.order, eta: r?.eta || '', etaBefore: d.etaBefore || '' },
+      positions: d.positions.map(p => ({ ...p, qty: Number(p.qty) })), embs: d.embs });
+    toast(d.order.id ? 'Заказ сохранён ✓' : `Заказ принят ✓ ${r?.eta ? 'Готово к ' + fmtD(r.eta) : ''}`);
+    S.edit = null; S.tab = 'orders'; S.ob = null;
+    await loadBundle();
+    void res;
+  } catch (e) { toast(e instanceof ApiError ? e.message : 'Нет связи — заказ не сохранён', true); }
+  finally { savingOrder = false; }
+}
+
+/* ---------- Загрузка цеха ---------- */
+function heatColor(p) {
+  if (p <= 0.5) return 'transparent';
+  if (p < 60) return 'var(--accent-soft)';
+  if (p < 95) return 'color-mix(in srgb, var(--accent) 45%, var(--card))';
+  return 'var(--accent)';
+}
+function viewLoad() {
+  if (!S.ob) return '<div class="spinner"></div>';
+  const R = S.sch, L = R.load;
+  const busiest = STG.slice().sort((a, b) => String(L[b].busyUntil || '').localeCompare(String(L[a].busyUntil || '')))[0];
+  const N = 15, days = R.days.slice(0, N);
+  const ord = id => S.ob.orders.find(o => o.id === id);
+  const events = (S.ob.calendar || []).filter(c => c.type !== 'Праздник' && c.who !== 'Все' && (c.to || c.from) >= today());
+  return `
+    <div class="row between" style="margin:4px 0 12px"><div class="label" style="margin:0">Загрузка цеха</div>
+      ${isProd() ? '<button class="btn sm ghost" data-act="l-cal">+ Поломка / отсутствие</button>' : ''}</div>
+    ${L[busiest].busyUntil ? `<div class="alert">Узкое место: <b>${STG_RU[busiest]}</b> — занята до ${fmtDW(L[busiest].busyUntil)}</div>` : '<div class="alert ok">Цех свободен — очереди нет</div>'}
+    <div class="lgrid">${STG.map(s => {
+      const l = L[s], t = l.days[0] ? Math.round(100 * l.days[0].used / (l.days[0].cap || 1)) : 0;
+      return `<div class="card lcard"><div class="row between"><b>${STG_RU[s]}</b><span class="pct num">${t}%</span></div>
+        <div class="muted small">${l.busyUntil ? 'занят до ' + fmtD(l.busyUntil) : 'свободен'}</div>
+        <div class="muted small">${hrs(l.remHours * 60)} ч · ${l.orders} ${plural(l.orders, 'заказ', 'заказа', 'заказов')}</div></div>`;
+    }).join('')}</div>
+    <div class="label sec">По дням, % загрузки</div>
+    <div class="card heatwrap"><table class="heat"><thead><tr><th></th>${days.map(d => `<th>${parse(d).getDate()}<br><span>${WD[parse(d).getDay()]}</span></th>`).join('')}</tr></thead>
+      <tbody>${STG.map(s => `<tr><th>${STG_RU[s]}</th>${days.map((d, i) => { const x = L[s].days[i], p = x.cap ? Math.round(100 * x.used / x.cap) : (x.used ? 100 : 0);
+        return `<td style="background:${x.cap ? heatColor(p) : 'repeating-linear-gradient(45deg,var(--soft) 0 4px,transparent 4px 8px)'};${p >= 95 ? 'color:#fff' : ''}">${x.cap ? (p ? p : '') : '×'}</td>`; }).join('')}</tr>`).join('')}</tbody></table>
+      <div class="muted small" style="margin-top:8px">× — нет мощности (отсутствие или поломка). Праздники и выходные не показаны.</div></div>
+    <div class="label sec">Очередь</div>
+    <div class="list">${R.queue.map((id, i) => { const o = ord(id), r = R.byId[id]; if (!o) return '';
+      return `<button class="who" data-act="o-open" data-v="${esc(id)}"><span class="qn num">${i + 1}</span><span class="t"><b>${o.priority ? '⚡ ' : ''}${esc(o.name)}</b><br><span class="muted small">${esc(stageText(o))}</span></span>
+        <span class="oeta ${r.late ? 'late' : ''}"><b>${r.eta ? fmtD(r.eta) : '—'}</b>${r.late ? `<span>+${r.late} дн.</span>` : ''}</span></button>`; }).join('') || '<div class="empty">Очередь пуста</div>'}</div>
+    ${events.length ? `<div class="label sec">Поломки и отсутствия</div><div class="card">${events.map(c => `<div class="hrow"><span class="muted">${fmtD(c.from)}${c.to && c.to !== c.from ? '–' + fmtD(c.to) : ''}</span><span><b>${esc(c.who)}</b> · ${esc(c.type)}${c.what ? ' · ' + esc(c.what) : ''}</span></div>`).join('')}</div>` : ''}
+    <button class="btn dark" style="margin-top:16px" data-act="o-new">Новый заказ — узнать срок</button>`;
+}
+
+function openCalSheet() {
+  const who = ['Вышивальная машина', 'Швейная машина', 'Упаковка', ...(S.ob.staff || []).filter(s => s.role === 'staff').map(s => s.name), 'Все'];
+  S.cal = { from: today(), to: today(), who: who[0], type: 'Поломка', what: '' };
+  openSheet(`<h3>Поломка или отсутствие</h3>
+    <p class="help" style="margin:4px 0 14px">Мощность участка снизится на эти дни, сроки всех заказов пересчитаются.</p>
+    <div class="form">
+      ${fld('С', `<input type="date" value="${S.cal.from}" data-cal="from">`)}${fld('По', `<input type="date" value="${S.cal.to}" data-cal="to">`)}
+      ${fld('Кто / что', `<select data-cal="who">${who.map(w => `<option>${esc(w)}</option>`).join('')}</select>`, true)}
+      ${fld('Тип', `<select data-cal="type">${['Поломка', 'Отсутствие', 'Отпуск', 'Больничный', 'Праздник', 'Другое'].map(t => `<option>${t}</option>`).join('')}</select>`, true)}
+      ${fld('Комментарий', '<input data-cal="what" placeholder="например: ждём ремонтника">', true)}
+    </div>
+    <button class="btn" style="margin-top:14px" data-act="l-calsave">Добавить</button>`);
+}
+
+function viewMore() {
+  return `<div class="label" style="margin-top:6px">Ещё</div><div class="list">
+    ${[['add', 'Внести работу за сотрудницу', I.plus], ['price', 'Прайс', I.tag], ['team', 'Команда и PIN-коды', I.team]].map(([k, l, ic]) =>
+      `<button class="who" data-act="tab" data-v="${k}"><span class="ava" style="background:var(--accent-soft);color:var(--accent)">${ic}</span><span class="t"><b>${l}</b></span>${I.right}</button>`).join('')}</div>`;
+}
+
+/* ---------- События заказов ---------- */
+function setPath(path, value) {
+  const [root, a, b] = path.split('.');
+  if (root === 'order') S.edit.order[a] = value;
+  else if (root === 'pos') S.edit.positions[+a][b] = value;
+  else if (root === 'emb') S.edit.embs[+a][b] = value;
+}
+document.addEventListener('input', ev => {
+  const el = ev.target;
+  if (el.dataset.of && S.edit) {
+    let v = el.value;
+    if (/\.(qty|w|h|screenMin)$/.test(el.dataset.of)) v = v.replace(',', '.').replace(/[^\d.]/g, '');
+    if (/\.pos$/.test(el.dataset.of)) v = Number(v);
+    setPath(el.dataset.of, v);
+    if (/\.(qty|group|model)$/.test(el.dataset.of) && document.querySelector('[data-of$=".pos"]')) {
+      // обновить подписи «на какой модели»
+      document.querySelectorAll('select[data-of$=".pos"]').forEach(sel => {
+        [...sel.options].forEach((op, j) => { const p = S.edit.positions[j]; if (p) op.textContent = `Поз. ${j + 1} · ${p.model || p.group || ''} · ${p.qty || 0} шт`; });
+      });
+    }
+    refreshForecast();
+  } else if (el.dataset.cal && S.cal) S.cal[el.dataset.cal] = el.value;
+  else if (el.dataset.in === 'oq') { S.oq = el.value; const pos = el.selectionStart; render(); const n = document.querySelector('[data-in=oq]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
+});
+document.addEventListener('change', ev => { const el = ev.target; if (el.dataset.cal && S.cal) S.cal[el.dataset.cal] = el.value; });
+
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-act]');
+  if (!el || !/^(o|l)-/.test(el.dataset.act)) return;
+  const act = el.dataset.act, v = el.dataset.v, i = el.dataset.i != null ? +el.dataset.i : null, d = S.edit;
+  const keyByRu = (map, ru) => Object.keys(map).find(k => map[k] === ru);
+  switch (act) {
+    case 'o-filter': S.ofilter = v; render(); break;
+    case 'o-new': openOrder(''); break;
+    case 'o-open': openOrder(v); break;
+    case 'o-back': S.edit = null; S.tab = 'orders'; render(); break;
+    case 'o-flag': d.order[v] = !d.order[v]; render(); break;
+    case 'o-status': d.order.status = keyByRu(ST_RU, v); if (d.order.status === 'work' && !d.order.stage) d.order.stage = 'cut'; if (d.order.status === 'done' && !d.order.doneAt) d.order.doneAt = today(); render(); break;
+    case 'o-stage': d.order.stage = keyByRu(STG_RU, v); d.order.stagePct = 0; render(); break;
+    case 'o-pct': d.order.stagePct = parseInt(v, 10); render(); break;
+    case 'o-padd': d.positions.push({ group: d.positions[d.positions.length - 1]?.group || '', model: '', fabric: '', color: '', qty: '', sizes: '', comment: '' }); render(); break;
+    case 'o-pdel': d.positions.splice(+v, 1); d.embs = d.embs.filter(e => Number(e.pos) !== +v + 1).map(e => ({ ...e, pos: Number(e.pos) > +v + 1 ? Number(e.pos) - 1 : e.pos })); render(); break;
+    case 'o-eadd': d.embs.push({ pos: d.positions.length, kind: 'Вышивка', place: 'Грудь', w: '', h: '', colors: 1, density: 'Частичное', detail: 'Средняя', newDesign: true, screenMin: '', comment: '' }); render(); break;
+    case 'o-edel': d.embs.splice(+v, 1); render(); break;
+    case 'o-ekind': d.embs[i].kind = v; render(); break;
+    case 'o-eplace': d.embs[i].place = v; render(); break;
+    case 'o-ecol': d.embs[i].colors = +v; render(); break;
+    case 'o-edens': d.embs[i].density = v; render(); break;
+    case 'o-edet': d.embs[i].detail = v; render(); break;
+    case 'o-enew': d.embs[i].newDesign = !d.embs[i].newDesign; render(); break;
+    case 'o-save': saveOrderNow(); break;
+    case 'o-donebtn': d.order.status = 'done'; d.order.doneAt = today(); saveOrderNow(); break;
+    case 'o-del':
+      openSheet(`<h3>Удалить заказ «${esc(d.order.name)}»?</h3><p class="help" style="margin:8px 0 16px">Записи девочек по нему останутся. Отменить нельзя.</p>
+        <button class="btn" style="background:var(--danger)" data-act="o-delyes">Удалить</button><button class="btn ghost" style="margin-top:8px" data-act="close">Отмена</button>`); break;
+    case 'o-delyes':
+      closeSheet();
+      try { await api('deleteOrder', { id: d.order.id }); toast('Заказ удалён'); S.edit = null; S.tab = 'orders'; S.ob = null; loadBundle(); }
+      catch (e) { toast(e instanceof ApiError ? e.message : 'Нет связи', true); } break;
+    case 'l-cal': openCalSheet(); break;
+    case 'l-calsave':
+      if (!S.cal.from) { toast('Укажите дату', true); break; }
+      try { const r = await api('addCalendar', { event: { ...S.cal, to: S.cal.to < S.cal.from ? S.cal.from : S.cal.to } }); S.ob.calendar = r.calendar; S.sch = Sched.run(S.ob, today()); closeSheet(); render(); toast('Добавлено — сроки пересчитаны'); }
+      catch (e) { toast(e instanceof ApiError ? e.message : 'Нет связи', true); } break;
+  }
+});
+
+/* ---------- PWA ---------- */
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !DEMO_SANDBOX()) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+function DEMO_SANDBOX() { try { return window.self !== window.top; } catch { return true; } }
+
+restore();
+</script>
+</body>
+</html>
